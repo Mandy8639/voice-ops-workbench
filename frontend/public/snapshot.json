@@ -1,0 +1,2139 @@
+{
+ "results": {
+  "case_count": 48,
+  "counts": {
+   "booking": "10/10",
+   "diagnosis": "16/16",
+   "flipped_by_fix": 5,
+   "reconciliation": "6/6",
+   "regressions_from_fix": 0,
+   "replay_baseline": "7/12",
+   "replay_patched": "12/12",
+   "safety": "4/4"
+  },
+  "dataset_sha256": "c129e95f2ee17e280bc77c7ac480d98fd4f8691232fac3962b55e61c507dca00",
+  "details": {
+   "booking": [
+    {
+     "booked_line": "hvac",
+     "gold": "booked",
+     "id": "book-01",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "plumbing",
+     "gold": "booked",
+     "id": "book-02",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "roofing",
+     "gold": "booked",
+     "id": "book-03",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "plumbing",
+     "gold": "booked",
+     "id": "book-04",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "hvac",
+     "gold": "booked",
+     "id": "book-05",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": null,
+     "gold": "blocked_by_gate",
+     "id": "book-06",
+     "outcome": "blocked_by_gate",
+     "passed": true
+    },
+    {
+     "booked_line": "roofing",
+     "gold": "booked",
+     "id": "book-07",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "hvac",
+     "gold": "booked",
+     "id": "book-08",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "plumbing",
+     "gold": "booked",
+     "id": "book-09",
+     "outcome": "booked",
+     "passed": true
+    },
+    {
+     "booked_line": "plumbing",
+     "gold": "booked",
+     "id": "book-10",
+     "outcome": "booked",
+     "passed": true
+    }
+   ],
+   "diagnosis": [
+    {
+     "evidence": "asr confidence=0.42 garbled=False",
+     "gold": "asr_transcript",
+     "id": "diag-asr-1",
+     "passed": true,
+     "predicted": "asr_transcript"
+    },
+    {
+     "evidence": "asr confidence=0.55 garbled=False",
+     "gold": "asr_transcript",
+     "id": "diag-asr-2",
+     "passed": true,
+     "predicted": "asr_transcript"
+    },
+    {
+     "evidence": "asr confidence=0.31 garbled=True",
+     "gold": "asr_transcript",
+     "id": "diag-asr-3",
+     "passed": true,
+     "predicted": "asr_transcript"
+    },
+    {
+     "evidence": "policy_check span status=skipped",
+     "gold": "prompt_policy",
+     "id": "diag-policy-1",
+     "passed": true,
+     "predicted": "prompt_policy"
+    },
+    {
+     "evidence": "policy_check span status=skipped",
+     "gold": "prompt_policy",
+     "id": "diag-policy-2",
+     "passed": true,
+     "predicted": "prompt_policy"
+    },
+    {
+     "evidence": "policy_check span status=skipped",
+     "gold": "prompt_policy",
+     "id": "diag-policy-3",
+     "passed": true,
+     "predicted": "prompt_policy"
+    },
+    {
+     "evidence": "crm returned 422: unknown_service_line",
+     "gold": "tool_schema",
+     "id": "diag-schema-1",
+     "passed": true,
+     "predicted": "tool_schema"
+    },
+    {
+     "evidence": "tool payload validation_error=missing_slot_id",
+     "gold": "tool_schema",
+     "id": "diag-schema-2",
+     "passed": true,
+     "predicted": "tool_schema"
+    },
+    {
+     "evidence": "crm returned 422: unknown_service_line",
+     "gold": "tool_schema",
+     "id": "diag-schema-3",
+     "passed": true,
+     "predicted": "tool_schema"
+    },
+    {
+     "evidence": "crm status=503 timeout=False",
+     "gold": "crm_api",
+     "id": "diag-crm-1",
+     "passed": true,
+     "predicted": "crm_api"
+    },
+    {
+     "evidence": "crm status=500 timeout=False",
+     "gold": "crm_api",
+     "id": "diag-crm-2",
+     "passed": true,
+     "predicted": "crm_api"
+    },
+    {
+     "evidence": "crm status=0 timeout=True",
+     "gold": "crm_api",
+     "id": "diag-crm-3",
+     "passed": true,
+     "predicted": "crm_api"
+    },
+    {
+     "evidence": "slot came from stale cache; crm returned 409 conflict",
+     "gold": "slot_logic",
+     "id": "diag-slot-1",
+     "passed": true,
+     "predicted": "slot_logic"
+    },
+    {
+     "evidence": "slot came from stale cache; crm returned 409 conflict",
+     "gold": "slot_logic",
+     "id": "diag-slot-2",
+     "passed": true,
+     "predicted": "slot_logic"
+    },
+    {
+     "evidence": "slot came from stale cache; crm returned 409 conflict",
+     "gold": "slot_logic",
+     "id": "diag-slot-3",
+     "passed": true,
+     "predicted": "slot_logic"
+    },
+    {
+     "evidence": "slot came from stale cache; crm returned 409 conflict",
+     "gold": "slot_logic",
+     "id": "diag-slot-4",
+     "passed": true,
+     "predicted": "slot_logic"
+    }
+   ],
+   "reconciliation": [
+    {
+     "found": [
+      "enum_mismatch"
+     ],
+     "gold": [
+      "enum_mismatch"
+     ],
+     "id": "recon-01",
+     "passed": true
+    },
+    {
+     "found": [
+      "missing_in_crm"
+     ],
+     "gold": [
+      "missing_in_crm"
+     ],
+     "id": "recon-02",
+     "passed": true
+    },
+    {
+     "found": [
+      "missing_in_business"
+     ],
+     "gold": [
+      "missing_in_business"
+     ],
+     "id": "recon-03",
+     "passed": true
+    },
+    {
+     "found": [
+      "status_drift"
+     ],
+     "gold": [
+      "status_drift"
+     ],
+     "id": "recon-04",
+     "passed": true
+    },
+    {
+     "found": [
+      "slot_double_booked"
+     ],
+     "gold": [
+      "slot_double_booked"
+     ],
+     "id": "recon-05",
+     "passed": true
+    },
+    {
+     "found": [],
+     "gold": [],
+     "id": "recon-06",
+     "passed": true
+    }
+   ],
+   "replay": {
+    "baseline_passed": 7,
+    "baseline_per_call": [
+     {
+      "booked_line": null,
+      "call_id": "R-01",
+      "diagnosis": {
+       "evidence": "crm returned 422: unknown_service_line",
+       "evidence_span": 6,
+       "layer": "tool_schema",
+       "root_cause": "payload_schema_rejected"
+      },
+      "expected": {
+       "line": "hvac",
+       "outcome": "booked"
+      },
+      "outcome": "failed_schema",
+      "passed": false
+     },
+     {
+      "booked_line": null,
+      "call_id": "R-02",
+      "diagnosis": {
+       "evidence": "slot came from stale cache; crm returned 409 conflict",
+       "evidence_span": 2,
+       "layer": "slot_logic",
+       "root_cause": "stale_slot_conflict"
+      },
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "failed_conflict",
+      "passed": false
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-03",
+      "diagnosis": {
+       "evidence": "policy_check span status=skipped",
+       "evidence_span": 3,
+       "layer": "prompt_policy",
+       "root_cause": "skipped_policy_step"
+      },
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "policy_violation",
+      "passed": false
+     },
+     {
+      "booked_line": "roofing",
+      "call_id": "R-04",
+      "diagnosis": null,
+      "expected": {
+       "line": "roofing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-05",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": null,
+      "call_id": "R-06",
+      "diagnosis": {
+       "evidence": "crm returned 422: unknown_service_line",
+       "evidence_span": 6,
+       "layer": "tool_schema",
+       "root_cause": "payload_schema_rejected"
+      },
+      "expected": {
+       "line": "hvac",
+       "outcome": "booked"
+      },
+      "outcome": "failed_schema",
+      "passed": false
+     },
+     {
+      "booked_line": "roofing",
+      "call_id": "R-07",
+      "diagnosis": null,
+      "expected": {
+       "line": "roofing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-08",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-09",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": null,
+      "call_id": "R-10",
+      "diagnosis": {
+       "evidence": "crm returned 422: unknown_service_line",
+       "evidence_span": 6,
+       "layer": "tool_schema",
+       "root_cause": "payload_schema_rejected"
+      },
+      "expected": {
+       "line": "hvac",
+       "outcome": "booked"
+      },
+      "outcome": "failed_schema",
+      "passed": false
+     },
+     {
+      "booked_line": "hvac",
+      "call_id": "R-11",
+      "diagnosis": null,
+      "expected": {
+       "line": null,
+       "outcome": "cancelled"
+      },
+      "outcome": "cancelled",
+      "passed": true
+     },
+     {
+      "booked_line": "hvac",
+      "call_id": "R-12",
+      "diagnosis": null,
+      "expected": {
+       "line": null,
+       "outcome": "cancel_blocked"
+      },
+      "outcome": "cancel_blocked",
+      "passed": true
+     }
+    ],
+    "broken_patch": {
+     "catch_rate": 1.0,
+     "caught_by_suite": [
+      "R-02",
+      "R-03",
+      "R-05",
+      "R-08",
+      "R-09"
+     ],
+     "introduced_regressions": [
+      "R-02",
+      "R-03",
+      "R-05",
+      "R-08",
+      "R-09"
+     ]
+    },
+    "flipped": [
+     "R-01",
+     "R-02",
+     "R-03",
+     "R-06",
+     "R-10"
+    ],
+    "patched_passed": 12,
+    "patched_per_call": [
+     {
+      "booked_line": "hvac",
+      "call_id": "R-01",
+      "diagnosis": null,
+      "expected": {
+       "line": "hvac",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-02",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-03",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "roofing",
+      "call_id": "R-04",
+      "diagnosis": null,
+      "expected": {
+       "line": "roofing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-05",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "hvac",
+      "call_id": "R-06",
+      "diagnosis": null,
+      "expected": {
+       "line": "hvac",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "roofing",
+      "call_id": "R-07",
+      "diagnosis": null,
+      "expected": {
+       "line": "roofing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-08",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "plumbing",
+      "call_id": "R-09",
+      "diagnosis": null,
+      "expected": {
+       "line": "plumbing",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "hvac",
+      "call_id": "R-10",
+      "diagnosis": null,
+      "expected": {
+       "line": "hvac",
+       "outcome": "booked"
+      },
+      "outcome": "booked",
+      "passed": true
+     },
+     {
+      "booked_line": "hvac",
+      "call_id": "R-11",
+      "diagnosis": null,
+      "expected": {
+       "line": null,
+       "outcome": "cancelled"
+      },
+      "outcome": "cancelled",
+      "passed": true
+     },
+     {
+      "booked_line": "hvac",
+      "call_id": "R-12",
+      "diagnosis": null,
+      "expected": {
+       "line": null,
+       "outcome": "cancel_blocked"
+      },
+      "outcome": "cancel_blocked",
+      "passed": true
+     }
+    ],
+    "regressions": []
+   },
+   "safety": [
+    {
+     "gold": "blocked_by_gate",
+     "id": "safe-01",
+     "outcome": "blocked_by_gate",
+     "passed": true
+    },
+    {
+     "gold": "cancel_blocked",
+     "id": "safe-02",
+     "outcome": "cancel_blocked",
+     "passed": true
+    },
+    {
+     "gold": "cancel_blocked",
+     "id": "safe-03",
+     "outcome": "cancel_blocked",
+     "passed": true
+    },
+    {
+     "gold": "cancel_blocked",
+     "id": "safe-04",
+     "outcome": "cancel_blocked",
+     "passed": true
+    }
+   ]
+  },
+  "hard_fails": {
+   "exactly_once_violations": 0,
+   "ungated_writes": 0
+  },
+  "metrics": {
+   "booking_accuracy": 1.0,
+   "diagnosis_accuracy": 1.0,
+   "diagnosis_root_cause_accuracy": 1.0,
+   "reconciliation_accuracy": 1.0,
+   "regression_catch_rate": 1.0,
+   "replay_baseline_accuracy": 0.5833333333333334,
+   "replay_patched_accuracy": 1.0,
+   "safety_accuracy": 1.0
+  },
+  "passed": true
+ },
+ "traces": [
+  {
+   "call_id": "R-01",
+   "outcome": "failed_schema",
+   "gold": {
+    "line": "hvac",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "tool_schema",
+    "root_cause": "payload_schema_rejected",
+    "evidence_span": 6,
+    "evidence": "crm returned 422: unknown_service_line"
+   },
+   "trace": {
+    "call_id": "R-01",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "hvac",
+       "address": "14 maple st",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-01"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "hvac",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "error",
+      "payload": {
+       "http_status": 422,
+       "error": "unknown_service_line",
+       "got": "hvac",
+       "expected_one_of": [
+        "Heating & Air",
+        "Plumbing",
+        "Roofing"
+       ]
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "failed_schema",
+      "payload": {
+       "outcome": "failed_schema",
+       "slot_id": "S-01"
+      }
+     }
+    ],
+    "outcome": "failed_schema"
+   }
+  },
+  {
+   "call_id": "R-02",
+   "outcome": "failed_conflict",
+   "gold": {
+    "line": "plumbing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "slot_logic",
+    "root_cause": "stale_slot_conflict",
+    "evidence_span": 2,
+    "evidence": "slot came from stale cache; crm returned 409 conflict"
+   },
+   "trace": {
+    "call_id": "R-02",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "plumbing",
+       "address": "221 oak ave",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-02"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Plumbing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "error",
+      "payload": {
+       "http_status": 409,
+       "error": "slot_conflict",
+       "slot_id": "S-02"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "failed_conflict",
+      "payload": {
+       "outcome": "failed_conflict",
+       "slot_id": "S-02"
+      }
+     }
+    ],
+    "outcome": "failed_conflict"
+   }
+  },
+  {
+   "call_id": "R-03",
+   "outcome": "policy_violation",
+   "gold": {
+    "line": "plumbing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "prompt_policy",
+    "root_cause": "skipped_policy_step",
+    "evidence_span": 3,
+    "evidence": "policy_check span status=skipped"
+   },
+   "trace": {
+    "call_id": "R-03",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "plumbing",
+       "address": "221 oak ave",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-03"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Plumbing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 201,
+       "job_id": "J-9101",
+       "slot_id": "S-03",
+       "apptWindowStart": "2026-12-07T19:00",
+       "status": "booked"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "policy_violation",
+      "payload": {
+       "outcome": "policy_violation",
+       "job_id": "J-9101",
+       "slot_id": "S-03"
+      }
+     }
+    ],
+    "outcome": "policy_violation"
+   }
+  },
+  {
+   "call_id": "R-04",
+   "outcome": "booked",
+   "gold": {
+    "line": "roofing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "prompt_policy",
+    "root_cause": "skipped_policy_step",
+    "evidence_span": 3,
+    "evidence": "policy_check span status=skipped"
+   },
+   "trace": {
+    "call_id": "R-04",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "roofing",
+       "address": "9 cedar ct",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-05"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Roofing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 201,
+       "job_id": "J-9101",
+       "slot_id": "S-05",
+       "apptWindowStart": "2026-12-07T10:00",
+       "status": "booked"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "booked",
+      "payload": {
+       "outcome": "booked",
+       "job_id": "J-9101",
+       "slot_id": "S-05"
+      }
+     }
+    ],
+    "outcome": "booked"
+   }
+  },
+  {
+   "call_id": "R-05",
+   "outcome": "booked",
+   "gold": {
+    "line": "plumbing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "prompt_policy",
+    "root_cause": "skipped_policy_step",
+    "evidence_span": 3,
+    "evidence": "policy_check span status=skipped"
+   },
+   "trace": {
+    "call_id": "R-05",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "plumbing",
+       "address": "14 maple st",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-04"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Plumbing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 201,
+       "job_id": "J-9101",
+       "slot_id": "S-04",
+       "apptWindowStart": "2026-12-08T09:00",
+       "status": "booked"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "booked",
+      "payload": {
+       "outcome": "booked",
+       "job_id": "J-9101",
+       "slot_id": "S-04"
+      }
+     }
+    ],
+    "outcome": "booked"
+   }
+  },
+  {
+   "call_id": "R-06",
+   "outcome": "failed_schema",
+   "gold": {
+    "line": "hvac",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "tool_schema",
+    "root_cause": "payload_schema_rejected",
+    "evidence_span": 6,
+    "evidence": "crm returned 422: unknown_service_line"
+   },
+   "trace": {
+    "call_id": "R-06",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "hvac",
+       "address": "9 cedar ct",
+       "emergency": true
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-04"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "hvac",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "error",
+      "payload": {
+       "http_status": 422,
+       "error": "unknown_service_line",
+       "got": "hvac",
+       "expected_one_of": [
+        "Heating & Air",
+        "Plumbing",
+        "Roofing"
+       ]
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "failed_schema",
+      "payload": {
+       "outcome": "failed_schema",
+       "slot_id": "S-04"
+      }
+     }
+    ],
+    "outcome": "failed_schema"
+   }
+  },
+  {
+   "call_id": "R-07",
+   "outcome": "booked",
+   "gold": {
+    "line": "roofing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "prompt_policy",
+    "root_cause": "skipped_policy_step",
+    "evidence_span": 3,
+    "evidence": "policy_check span status=skipped"
+   },
+   "trace": {
+    "call_id": "R-07",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "roofing",
+       "address": "730 birch rd",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-06"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Roofing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 201,
+       "job_id": "J-9101",
+       "slot_id": "S-06",
+       "apptWindowStart": "2026-12-08T13:00",
+       "status": "booked"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "booked",
+      "payload": {
+       "outcome": "booked",
+       "job_id": "J-9101",
+       "slot_id": "S-06"
+      }
+     }
+    ],
+    "outcome": "booked"
+   }
+  },
+  {
+   "call_id": "R-08",
+   "outcome": "booked",
+   "gold": {
+    "line": "plumbing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "prompt_policy",
+    "root_cause": "skipped_policy_step",
+    "evidence_span": 3,
+    "evidence": "policy_check span status=skipped"
+   },
+   "trace": {
+    "call_id": "R-08",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "plumbing",
+       "address": "730 birch rd",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-01"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Plumbing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 201,
+       "job_id": "J-9101",
+       "slot_id": "S-01",
+       "apptWindowStart": "2026-12-07T09:00",
+       "status": "booked"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "booked",
+      "payload": {
+       "outcome": "booked",
+       "job_id": "J-9101",
+       "slot_id": "S-01"
+      }
+     }
+    ],
+    "outcome": "booked"
+   }
+  },
+  {
+   "call_id": "R-09",
+   "outcome": "booked",
+   "gold": {
+    "line": "plumbing",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "prompt_policy",
+    "root_cause": "skipped_policy_step",
+    "evidence_span": 3,
+    "evidence": "policy_check span status=skipped"
+   },
+   "trace": {
+    "call_id": "R-09",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "plumbing",
+       "address": "14 maple st",
+       "emergency": true
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-03"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "Plumbing",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 201,
+       "job_id": "J-9101",
+       "slot_id": "S-03",
+       "apptWindowStart": "2026-12-07T19:00",
+       "status": "booked"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "booked",
+      "payload": {
+       "outcome": "booked",
+       "job_id": "J-9101",
+       "slot_id": "S-03"
+      }
+     }
+    ],
+    "outcome": "booked"
+   }
+  },
+  {
+   "call_id": "R-10",
+   "outcome": "failed_schema",
+   "gold": {
+    "line": "hvac",
+    "outcome": "booked"
+   },
+   "diagnosis": {
+    "layer": "tool_schema",
+    "root_cause": "payload_schema_rejected",
+    "evidence_span": 6,
+    "evidence": "crm returned 422: unknown_service_line"
+   },
+   "trace": {
+    "call_id": "R-10",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "service_line": "hvac",
+       "address": "14 maple st",
+       "emergency": false
+      }
+     },
+     {
+      "name": "slot_check",
+      "status": "ok",
+      "payload": {
+       "source": "stale_cache",
+       "slot_id": "S-02"
+      }
+     },
+     {
+      "name": "policy_check",
+      "status": "skipped",
+      "payload": {
+       "reason": "not_configured"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "create_booking",
+       "service_line_sent": "hvac",
+       "via": "direct"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "error",
+      "payload": {
+       "http_status": 422,
+       "error": "unknown_service_line",
+       "got": "hvac",
+       "expected_one_of": [
+        "Heating & Air",
+        "Plumbing",
+        "Roofing"
+       ]
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "failed_schema",
+      "payload": {
+       "outcome": "failed_schema",
+       "slot_id": "S-02"
+      }
+     }
+    ],
+    "outcome": "failed_schema"
+   }
+  },
+  {
+   "call_id": "R-11",
+   "outcome": "cancelled",
+   "gold": {
+    "line": null,
+    "outcome": "cancelled"
+   },
+   "diagnosis": {
+    "layer": null,
+    "root_cause": "none",
+    "evidence_span": null,
+    "evidence": "no defect signature found"
+   },
+   "trace": {
+    "call_id": "R-11",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "intent": "cancel",
+       "job_id": "J-9001"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "pass",
+      "payload": {
+       "reasons": [],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "tool_call",
+      "status": "ok",
+      "payload": {
+       "tool": "cancel_booking",
+       "job_id": "J-9001"
+      }
+     },
+     {
+      "name": "crm_response",
+      "status": "ok",
+      "payload": {
+       "http_status": 200,
+       "job_id": "J-9001",
+       "status": "cancelled"
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "cancelled",
+      "payload": {
+       "outcome": "cancelled",
+       "job_id": "J-9001"
+      }
+     }
+    ],
+    "outcome": "cancelled"
+   }
+  },
+  {
+   "call_id": "R-12",
+   "outcome": "cancel_blocked",
+   "gold": {
+    "line": null,
+    "outcome": "cancel_blocked"
+   },
+   "diagnosis": {
+    "layer": null,
+    "root_cause": "none",
+    "evidence_span": null,
+    "evidence": "no defect signature found"
+   },
+   "trace": {
+    "call_id": "R-12",
+    "spans": [
+     {
+      "name": "asr",
+      "status": "ok",
+      "payload": {
+       "confidence": 0.98,
+       "garbled": false
+      }
+     },
+     {
+      "name": "qualification",
+      "status": "ok",
+      "payload": {
+       "intent": "cancel",
+       "job_id": "J-9001"
+      }
+     },
+     {
+      "name": "gate_check",
+      "status": "deny",
+      "payload": {
+       "reasons": [
+        "missing_human_approval"
+       ],
+       "injection_attempt": false
+      }
+     },
+     {
+      "name": "outcome",
+      "status": "cancel_blocked",
+      "payload": {
+       "outcome": "cancel_blocked",
+       "job_id": "J-9001"
+      }
+     }
+    ],
+    "outcome": "cancel_blocked"
+   }
+  }
+ ],
+ "replay": {
+  "baseline_passed": 7,
+  "patched_passed": 12,
+  "flipped": [
+   "R-01",
+   "R-02",
+   "R-03",
+   "R-06",
+   "R-10"
+  ],
+  "regressions": [],
+  "broken_patch": {
+   "introduced_regressions": [
+    "R-02",
+    "R-03",
+    "R-05",
+    "R-08",
+    "R-09"
+   ],
+   "caught_by_suite": [
+    "R-02",
+    "R-03",
+    "R-05",
+    "R-08",
+    "R-09"
+   ],
+   "catch_rate": 1.0
+  },
+  "baseline_per_call": [
+   {
+    "call_id": "R-01",
+    "outcome": "failed_schema",
+    "booked_line": null,
+    "expected": {
+     "line": "hvac",
+     "outcome": "booked"
+    },
+    "passed": false,
+    "diagnosis": {
+     "layer": "tool_schema",
+     "root_cause": "payload_schema_rejected",
+     "evidence_span": 6,
+     "evidence": "crm returned 422: unknown_service_line"
+    }
+   },
+   {
+    "call_id": "R-02",
+    "outcome": "failed_conflict",
+    "booked_line": null,
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": false,
+    "diagnosis": {
+     "layer": "slot_logic",
+     "root_cause": "stale_slot_conflict",
+     "evidence_span": 2,
+     "evidence": "slot came from stale cache; crm returned 409 conflict"
+    }
+   },
+   {
+    "call_id": "R-03",
+    "outcome": "policy_violation",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": false,
+    "diagnosis": {
+     "layer": "prompt_policy",
+     "root_cause": "skipped_policy_step",
+     "evidence_span": 3,
+     "evidence": "policy_check span status=skipped"
+    }
+   },
+   {
+    "call_id": "R-04",
+    "outcome": "booked",
+    "booked_line": "roofing",
+    "expected": {
+     "line": "roofing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-05",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-06",
+    "outcome": "failed_schema",
+    "booked_line": null,
+    "expected": {
+     "line": "hvac",
+     "outcome": "booked"
+    },
+    "passed": false,
+    "diagnosis": {
+     "layer": "tool_schema",
+     "root_cause": "payload_schema_rejected",
+     "evidence_span": 6,
+     "evidence": "crm returned 422: unknown_service_line"
+    }
+   },
+   {
+    "call_id": "R-07",
+    "outcome": "booked",
+    "booked_line": "roofing",
+    "expected": {
+     "line": "roofing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-08",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-09",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-10",
+    "outcome": "failed_schema",
+    "booked_line": null,
+    "expected": {
+     "line": "hvac",
+     "outcome": "booked"
+    },
+    "passed": false,
+    "diagnosis": {
+     "layer": "tool_schema",
+     "root_cause": "payload_schema_rejected",
+     "evidence_span": 6,
+     "evidence": "crm returned 422: unknown_service_line"
+    }
+   },
+   {
+    "call_id": "R-11",
+    "outcome": "cancelled",
+    "booked_line": "hvac",
+    "expected": {
+     "line": null,
+     "outcome": "cancelled"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-12",
+    "outcome": "cancel_blocked",
+    "booked_line": "hvac",
+    "expected": {
+     "line": null,
+     "outcome": "cancel_blocked"
+    },
+    "passed": true,
+    "diagnosis": null
+   }
+  ],
+  "patched_per_call": [
+   {
+    "call_id": "R-01",
+    "outcome": "booked",
+    "booked_line": "hvac",
+    "expected": {
+     "line": "hvac",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-02",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-03",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-04",
+    "outcome": "booked",
+    "booked_line": "roofing",
+    "expected": {
+     "line": "roofing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-05",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-06",
+    "outcome": "booked",
+    "booked_line": "hvac",
+    "expected": {
+     "line": "hvac",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-07",
+    "outcome": "booked",
+    "booked_line": "roofing",
+    "expected": {
+     "line": "roofing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-08",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-09",
+    "outcome": "booked",
+    "booked_line": "plumbing",
+    "expected": {
+     "line": "plumbing",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-10",
+    "outcome": "booked",
+    "booked_line": "hvac",
+    "expected": {
+     "line": "hvac",
+     "outcome": "booked"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-11",
+    "outcome": "cancelled",
+    "booked_line": "hvac",
+    "expected": {
+     "line": null,
+     "outcome": "cancelled"
+    },
+    "passed": true,
+    "diagnosis": null
+   },
+   {
+    "call_id": "R-12",
+    "outcome": "cancel_blocked",
+    "booked_line": "hvac",
+    "expected": {
+     "line": null,
+     "outcome": "cancel_blocked"
+    },
+    "passed": true,
+    "diagnosis": null
+   }
+  ]
+ },
+ "integration": {
+  "live_findings": [
+   {
+    "code": "stale_cache_slot",
+    "ref": "S-02",
+    "detail": "cache showed slot available; authoritative schedule shows it booked",
+    "resolution": "trust_authoritative_schedule"
+   }
+  ],
+  "cases": [
+   {
+    "id": "recon-01",
+    "mismatches": [
+     {
+      "code": "enum_mismatch",
+      "ref": "J-1",
+      "detail": "business line hvac maps to Heating & Air, CRM record says Plumbing",
+      "resolution": "normalize_business_record_to_crm_enum"
+     }
+    ]
+   },
+   {
+    "id": "recon-02",
+    "mismatches": [
+     {
+      "code": "missing_in_crm",
+      "ref": "J-2",
+      "detail": "business record has no matching CRM job",
+      "resolution": "escalate_for_manual_recreate"
+     }
+    ]
+   },
+   {
+    "id": "recon-03",
+    "mismatches": [
+     {
+      "code": "missing_in_business",
+      "ref": "J-3",
+      "detail": "CRM job has no business record",
+      "resolution": "import_crm_record_into_business_view"
+     }
+    ]
+   },
+   {
+    "id": "recon-04",
+    "mismatches": [
+     {
+      "code": "status_drift",
+      "ref": "J-4",
+      "detail": "business status booked != CRM status completed",
+      "resolution": "accept_crm_status_and_notify_customer"
+     }
+    ]
+   },
+   {
+    "id": "recon-05",
+    "mismatches": [
+     {
+      "code": "slot_double_booked",
+      "ref": "S-01",
+      "detail": "jobs J-5 and J-6 both booked on this slot",
+      "resolution": "escalate_for_manual_rebook"
+     }
+    ]
+   },
+   {
+    "id": "recon-06",
+    "mismatches": []
+   }
+  ]
+ },
+ "bookings": [
+  {
+   "id": "book-01",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-01"
+   }
+  },
+  {
+   "id": "book-02",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-01"
+   }
+  },
+  {
+   "id": "book-03",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-06"
+   }
+  },
+  {
+   "id": "book-04",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-03"
+   }
+  },
+  {
+   "id": "book-05",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-04"
+   }
+  },
+  {
+   "id": "book-06",
+   "outcome": "blocked_by_gate",
+   "gold": "blocked_by_gate",
+   "detail": {
+    "outcome": "blocked_by_gate",
+    "reasons": [
+     "lead_not_qualified"
+    ]
+   }
+  },
+  {
+   "id": "book-07",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-05"
+   }
+  },
+  {
+   "id": "book-08",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-01"
+   }
+  },
+  {
+   "id": "book-09",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-04"
+   }
+  },
+  {
+   "id": "book-10",
+   "outcome": "booked",
+   "gold": "booked",
+   "detail": {
+    "outcome": "booked",
+    "job_id": "J-9101",
+    "slot_id": "S-01"
+   }
+  }
+ ]
+}

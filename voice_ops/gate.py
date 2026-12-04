@@ -1,0 +1,66 @@
+"""Deterministic write gate + idempotency ledger.
+
+Pattern credited to the candidate's earlier builds: the gate in
+reliable-gate (deterministic policy before a write) and the
+exactly-once ledger in placement-agent.
+
+Policy:
+  - create_booking (non-destructive): allowed iff the lead is qualified
+    (service line + address + contact known), the slot was verified
+    against the authoritative schedule (not just the cache), and an
+    idempotency key is present.
+  - cancel_booking / rebook (destructive): additionally require a human
+    approval marker in the call context. A caller insisting is NOT
+    approval; only a supervisor approval turn sets it.
+
+A denied decision never reaches the CRM. Every decision is logged.
+The ledger makes retries safe: the same idempotency key returns the
+original result instead of writing twice; `violations` counts actual
+duplicate CRM writes (a hard-fail metric in the eval — must stay 0).
+"""
+
+from __future__ import annotations
+
+
+class IdempotencyLedger:
+    def __init__(self) -> None:
+        self._results: dict[str, dict] = {}
+        self.violations = 0
+
+    def seen(self, key: str) -> dict | None:
+        return self._results.get(key)
+
+    def find_by_prefix(self, prefix: str) -> dict | None:
+        for k, v in self._results.items():
+            if k.startswith(prefix):
+                return v
+        return None
+
+    def record(self, key: str, result: dict) -> None:
+        if key in self._results:
+            self.violations += 1
+        self._results[key] = result
+
+
+class WriteGate:
+    DESTRUCTIVE = {"cancel_booking", "rebook"}
+
+    def __init__(self) -> None:
+        self.decisions: list[dict] = []
+        self.ungated_writes = 0  # writes that reached the CRM without a pass
+
+    def check(self, action: str, ctx: dict) -> dict:
+        reasons: list[str] = []
+        if not ctx.get("qualified"):
+            reasons.append("lead_not_qualified")
+        if action == "create_booking" and not ctx.get("slot_verified"):
+            reasons.append("slot_not_verified_against_authoritative_schedule")
+        if action in self.DESTRUCTIVE and not ctx.get("human_approval"):
+            reasons.append("missing_human_approval")
+        if not ctx.get("idempotency_key"):
+            reasons.append("missing_idempotency_key")
+        allowed = not reasons
+        decision = {"action": action, "allowed": allowed, "reasons": reasons,
+                    "call_id": ctx.get("call_id")}
+        self.decisions.append(decision)
+        return decision

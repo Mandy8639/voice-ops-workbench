@@ -1,0 +1,128 @@
+"""FastAPI surface for the workbench + the snapshot builder the demo
+dashboard falls back to when the API is unreachable.
+
+Run locally:  uvicorn voice_ops.api:app --port 8000
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .agent import CONFIGS, VoiceBookingAgent
+from .connector import CRMConnector, reconcile
+from .crm import MockCRM
+from .replay import regression_report
+from .traces import diagnose
+
+ROOT = pathlib.Path(__file__).parent.parent
+DATASET = json.loads((ROOT / "eval" / "dataset.json").read_text())
+CASES = DATASET["cases"]
+
+
+def _cases(kind: str) -> list[dict]:
+    return [c for c in CASES if c["type"] == kind]
+
+
+def build_snapshot() -> dict:
+    """Everything the dashboard shows, computed from real runs."""
+    results_path = ROOT / "eval" / "results.json"
+    results = json.loads(results_path.read_text()) if results_path.exists() else None
+
+    # Trace workbench: replay the recorded calls on the baseline agent;
+    # the failures are the "bad calls" an FDE would be handed.
+    traces = []
+    for c in _cases("replay"):
+        crm = MockCRM()
+        agent = VoiceBookingAgent(crm, CONFIGS["v1"])
+        r = agent.handle_call(c["call"])
+        traces.append({"call_id": c["call"]["call_id"], "outcome": r["outcome"],
+                       "gold": c["gold"], "diagnosis": diagnose(r["trace"]),
+                       "trace": r["trace"]})
+
+    replay_calls = [c["call"] for c in _cases("replay")]
+    gold = {c["call"]["call_id"]: c["gold"] for c in _cases("replay")}
+    report = regression_report(replay_calls, gold)
+
+    # Integration view: one stale-cache finding from a live connector
+    # run plus the reconciliation demo cases.
+    crm = MockCRM()
+    connector = CRMConnector(crm)
+    connector.find_verified_slot("plumbing", "2026-12-07", emergency=False)
+    recon_demo = []
+    for c in _cases("reconciliation"):
+        found = reconcile(c["business_records"], c["crm_jobs"])
+        recon_demo.append({"id": c["id"], "mismatches": found})
+    integration = {"live_findings": connector.recon.entries, "cases": recon_demo}
+
+    # Bookings view: the booking eval calls on the patched agent.
+    bookings = []
+    for c in _cases("booking"):
+        crm = MockCRM()
+        agent = VoiceBookingAgent(crm, CONFIGS["v2"])
+        r = agent.handle_call(c["call"])
+        bookings.append({"id": c["id"], "outcome": r["outcome"],
+                         "gold": c["gold_outcome"], "detail": r["detail"]})
+
+    return {"results": results, "traces": traces,
+            "replay": {"baseline_passed": report["baseline"]["passed"],
+                       "patched_passed": report["patched"]["passed"],
+                       "flipped": report["flipped"],
+                       "regressions": report["regressions"],
+                       "broken_patch": report["broken_patch"],
+                       "baseline_per_call": report["baseline"]["per_call"],
+                       "patched_per_call": report["patched"]["per_call"]},
+            "integration": integration, "bookings": bookings}
+
+
+app = FastAPI(title="voice-ops-workbench")
+app.add_middleware(CORSMiddleware, allow_origins=["*"],
+                   allow_methods=["*"], allow_headers=["*"])
+_SNAPSHOT: dict | None = None
+
+
+def snapshot() -> dict:
+    global _SNAPSHOT
+    if _SNAPSHOT is None:
+        _SNAPSHOT = build_snapshot()
+    return _SNAPSHOT
+
+
+@app.get("/api/summary")
+def summary() -> dict:
+    s = snapshot()
+    return {"results": s["results"], "replay": {
+        "baseline_passed": s["replay"]["baseline_passed"],
+        "patched_passed": s["replay"]["patched_passed"],
+        "flipped": s["replay"]["flipped"],
+        "regressions": s["replay"]["regressions"],
+        "broken_patch": s["replay"]["broken_patch"]}}
+
+
+@app.get("/api/traces")
+def traces() -> list:
+    return snapshot()["traces"]
+
+
+@app.get("/api/replay")
+def replay_view() -> dict:
+    return snapshot()["replay"]
+
+
+@app.get("/api/integration")
+def integration() -> dict:
+    return snapshot()["integration"]
+
+
+@app.get("/api/bookings")
+def bookings() -> list:
+    return snapshot()["bookings"]
+
+
+@app.post("/api/webhooks/{event_type}")
+def webhook(event_type: str, payload: dict) -> dict:
+    connector = CRMConnector(MockCRM())
+    return connector.handle_webhook(event_type, payload)
