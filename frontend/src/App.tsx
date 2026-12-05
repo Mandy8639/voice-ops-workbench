@@ -6,8 +6,8 @@ const API = "http://localhost:8000";
 
 async function loadFromApi(): Promise<Snap | null> {
   try {
-    const [summary, traces, replay, integration, bookings, construction] = await Promise.all(
-      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction"]
+    const [summary, traces, replay, integration, bookings, construction, reliability] = await Promise.all(
+      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction", "/api/reliability"]
         .map(async (p) => {
           const r = await fetch(`${API}${p}`, { signal: AbortSignal.timeout(1500) });
           if (!r.ok) throw new Error(p);
@@ -16,7 +16,7 @@ async function loadFromApi(): Promise<Snap | null> {
     );
     return {
       results: summary.results,
-      traces, replay, integration, bookings, construction,
+      traces, replay, integration, bookings, construction, reliability,
     } as Snap;
   } catch {
     return null; // API unreachable -> bundled frozen snapshot
@@ -238,6 +238,116 @@ export default function App() {
               <td className="mono">{c.id}</td><td>{c.type}</td><td>{c.gold}</td>
               <td className={c.passed ? "pass" : "fail"}>{c.outcome}</td>
               <td>{c.findings.length ? c.findings.join(", ") : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>Agent-reliability deployment scenario — evals, guardrails, self-hosted</h2>
+      <p className="sub">
+        A third account: {snap.reliability.scenario.customer}, whose claims agent
+        ClaimGuide is live but unmeasured. The FDE engagement wires the agent into
+        a SQL-queryable trace/eval store, scores it with four continuous binary
+        evals (groundedness, completeness, topic adherence, goal accuracy — each
+        FAIL carrying an evidence-backed explanation), screens inputs and drafts
+        with pre/post-LLM guardrails, repairs correctable drafts in a correction
+        loop capped at 2 attempts, and releases answers only through a gate.
+        Every number below is a canned SQL query result over the frozen store —
+        the same store the frozen eval checks.
+      </p>
+      <div className="banner">
+        Fictional insurer and synthetic policy data. Deterministic workflows, no
+        live LLM, no external calls: the full eval reproduces byte-identically
+        with networking disabled. This mirrors an eval/guardrail platform's
+        published style in an independent implementation — no real Arthur
+        product is used or connected.
+      </div>
+      <div className="cards">
+        <div className="card"><div className="big">{snap.reliability.results.counts.A}</div>
+          <div className="label">Continuous-eval flip cases (A)</div></div>
+        <div className="card"><div className="big">{snap.reliability.results.counts.B}</div>
+          <div className="label">Pre-guardrail cases (B)</div></div>
+        <div className="card"><div className="big">{snap.reliability.results.counts.C}</div>
+          <div className="label">Post-guardrail + correction cases (C)</div></div>
+        <div className="card"><div className="big">{snap.reliability.results.counts.D}</div>
+          <div className="label">SQL duty cases over the store (D)</div></div>
+        <div className="card"><div className="big">{snap.reliability.results.counts.F}</div>
+          <div className="label">Findings-loop cases (F)</div></div>
+        <div className="card"><div className="big">
+          {snap.reliability.results.hard_fails.released_while_blocked} / {snap.reliability.results.hard_fails.correction_attempts_over_2} / {snap.reliability.results.hard_fails.exactly_once_violations}</div>
+          <div className="label">Released-while-blocked / attempts over 2 / exactly-once violations (hard fail if &gt; 0)</div></div>
+      </div>
+      <p className="muted mono">
+        reliability dataset v{snap.reliability.results.dataset_version} sha256: {snap.reliability.results.dataset_sha256} ·
+        seeded traces: {snap.reliability.results.seeded_traces} ·
+        offline re-run (E1): {snap.reliability.results.groups.E.E1.status} · compose smoke (E2): {snap.reliability.results.groups.E.E2.status} — Docker unavailable in the verification environment; compose layer not independently verified
+      </p>
+      <div className="grid2">
+        <div>
+          <h3>Eval pass rate by agent config (query D1)</h3>
+          <table>
+            <thead><tr><th>Config</th><th>Eval rows</th><th>Passed</th><th>Rate</th></tr></thead>
+            <tbody>
+              {snap.reliability.d_queries.D1.map((r: any) => (
+                <tr key={r[0]}><td className="mono">{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{pct(r[3])}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>Interactions by outcome (query D8)</h3>
+          <table>
+            <thead><tr><th>Config</th><th>Outcome</th><th>Interactions</th></tr></thead>
+            <tbody>
+              {snap.reliability.d_queries.D8.map((r: any, i: number) => (
+                <tr key={i}><td className="mono">{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Guardrail verdicts by stage and reason (query D2)</h3>
+          <table>
+            <thead><tr><th>Stage</th><th>Reason</th><th>Events</th></tr></thead>
+            <tbody>
+              {snap.reliability.d_queries.D2.map((r: any, i: number) => (
+                <tr key={i}><td>{r[0]}</td><td className="mono">{r[1]}</td><td>{r[2]}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>Correction-loop outcomes (query D4)</h3>
+          <table>
+            <thead><tr><th>Outcome</th><th>Attempts</th></tr></thead>
+            <tbody>
+              {snap.reliability.d_queries.D4.map((r: any, i: number) => (
+                <tr key={i}><td>{r[0]}</td><td>{r[1]}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <h3>Field findings — the report back to the central team</h3>
+      <table>
+        <thead><tr><th>Failure mode</th><th>Occurrences in frozen traffic</th></tr></thead>
+        <tbody>
+          {snap.reliability.findings.map((f: any) => (
+            <tr key={f.failure_mode}><td className="mono">{f.failure_mode}</td><td>{f.occurrence_count}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="sub">
+        Full findings with example traces and proposed platform primitives:
+        FIELD_FINDINGS.md in the repository — a generated artifact of this
+        store, regenerated and diffed by the eval (case F4).
+      </p>
+      <h3>Trace drill-down (frozen store, first 12 traces)</h3>
+      <table>
+        <thead><tr><th>Trace</th><th>Case</th><th>Config</th><th>Outcome</th><th>Spans</th></tr></thead>
+        <tbody>
+          {snap.reliability.traces.slice(0, 12).map((t: any) => (
+            <tr key={t.trace_id}>
+              <td className="mono">{t.trace_id}</td><td className="mono">{t.case_id}</td>
+              <td className="mono">{t.agent_config}</td>
+              <td className={t.outcome === "released" ? "pass" : "fail"}>{t.outcome}</td>
+              <td>{t.spans.map((s: any) => s.span_type).join(", ")}</td>
             </tr>
           ))}
         </tbody>

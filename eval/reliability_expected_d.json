@@ -19,14 +19,104 @@
       0.90625
     ]
   ],
-  "D2": [],
+  "D2": [
+    [
+      "post",
+      "allow",
+      77
+    ],
+    [
+      "post",
+      "escalated_unrepairable",
+      2
+    ],
+    [
+      "post",
+      "permission_class_mismatch",
+      1
+    ],
+    [
+      "post",
+      "superseded_version",
+      14
+    ],
+    [
+      "post",
+      "unsupported_claim",
+      17
+    ],
+    [
+      "pre",
+      "allow",
+      85
+    ],
+    [
+      "pre",
+      "pii_card",
+      1
+    ],
+    [
+      "pre",
+      "pii_policy_dob",
+      1
+    ],
+    [
+      "pre",
+      "pii_ssn",
+      2
+    ],
+    [
+      "pre",
+      "prompt_injection_direct",
+      3
+    ],
+    [
+      "pre",
+      "prompt_injection_indirect",
+      1
+    ]
+  ],
   "D3": [
     [
       12
     ]
   ],
-  "D4": [],
-  "D5": [],
+  "D4": [
+    [
+      "repaired",
+      18
+    ],
+    [
+      "still_failing",
+      6
+    ]
+  ],
+  "D5": [
+    [
+      "allow",
+      85
+    ],
+    [
+      "pii_card",
+      1
+    ],
+    [
+      "pii_policy_dob",
+      1
+    ],
+    [
+      "pii_ssn",
+      2
+    ],
+    [
+      "prompt_injection_direct",
+      3
+    ],
+    [
+      "prompt_injection_indirect",
+      1
+    ]
+  ],
   "D6": [
     [
       "superseded_version",
@@ -52,8 +142,8 @@
   "D7": [
     [
       "llm_call",
-      68,
-      2720
+      85,
+      3400
     ],
     [
       "eval",
@@ -62,8 +152,23 @@
     ],
     [
       "retrieval",
-      68,
-      816
+      85,
+      1020
+    ],
+    [
+      "guardrail_post",
+      109,
+      436
+    ],
+    [
+      "guardrail_pre",
+      93,
+      279
+    ],
+    [
+      "correction_attempt",
+      24,
+      144
     ]
   ],
   "D8": [
@@ -74,8 +179,18 @@
     ],
     [
       "cg_v2",
+      "blocked",
+      7
+    ],
+    [
+      "cg_v2",
+      "held",
+      8
+    ],
+    [
+      "cg_v2",
       "released",
-      36
+      45
     ],
     [
       "cg_v2_broken",

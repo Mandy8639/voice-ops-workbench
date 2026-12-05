@@ -53,7 +53,24 @@ def test_expected_d_internal_consistency():
     assert total_rows == 272
     assert total_rows - total_passed == total_fails_by_mode == 28
     assert exp["D3"] == [[12]]
-    assert sum(r[2] for r in exp["D8"]) == 68
+    # D8 covers the full A-C workflow store: 92 traces (68 A + 12 B
+    # + 12 C), while D1 remains a group-A measurement (272 rows).
+    assert sum(r[2] for r in exp["D8"]) == 92
+    assert exp["D4"] == [["repaired", 18], ["still_failing", 6]]
+    assert ["pre", "pii_ssn", 2] in exp["D2"]
+
+
+def test_dataset_v2_supersession_is_documented():
+    dataset = json.loads((EVAL / "reliability_dataset.json").read_text())
+    assert dataset["version"] == 2
+    v1_raw = (EVAL / "reliability_dataset_v1.json").read_bytes()
+    v1_lock = (EVAL / "reliability_dataset_v1.sha256").read_text().strip()
+    assert hashlib.sha256(v1_raw).hexdigest() == v1_lock
+    assert dataset["supersedes"]["sha256"] == v1_lock
+    assert "scoring_decisions" in dataset
+    for case in dataset["cases"]:
+        if case["group"] in ("B", "C"):
+            assert case["agent_config"] == "cg_v2"
 
 
 def test_tamper_aborts_dataset_load(tmp_path, monkeypatch):

@@ -134,7 +134,7 @@ Results from the actual run in `eval/construction_results.json`:
 
 Dataset sha256: `4034d51b04a9494097203a839f6dbdbaa002889cedda8214e5055a8222222161`
 
-## Agent-reliability deployment scenario — first slice (Phases 0–2)
+## Agent-reliability deployment scenario — the full build (Phases 0–6)
 
 A third scenario, built for an agent-evals/guardrails FDE role: a
 fictional regulated insurer, **Meridian Mutual**, whose claims agent
@@ -143,47 +143,99 @@ five documented defects (a stale KB index serving a superseded policy
 version, a missing exclusion clause, a skipped citation step,
 off-topic retrieval, and a claim-status path that never states the
 status) across three agent configs (`cg_v1`, `cg_v2`, and a
-deliberately broken patch, `cg_v2_broken`).
+deliberately broken patch, `cg_v2_broken`). The engagement wires the
+agent into telemetry, continuous evals, guardrails, and a release
+gate (`voice_ops/reliability_workflow.py`), and every interaction
+lands in a SQL-queryable trace/eval store.
 
-What exists in this slice — and only this slice:
+What the build contains:
 
 - A versioned policy KB and deterministic agent
   (`voice_ops/reliability_platform.py`), OpenInference-style
   telemetry (`voice_ops/telemetry.py`), and a SQLite trace/eval
   store (`voice_ops/trace_store.py`) with eight canned FDE queries
-  in `queries/*.sql`.
+  in `queries/*.sql` — the queries a field engineer actually runs
+  ("did the patch work", "which guardrail stopped what", "show me
+  the superseded-version failures").
 - A continuous eval engine (`voice_ops/eval_engine.py`): four binary
   evals — groundedness, completeness, topic adherence, goal
   accuracy — one failure mode each, every FAIL carrying an
   evidence-templated explanation. Deterministic scorers; **no LLM
-  judge**.
-- A frozen eval (`eval/reliability_dataset.json`, sha256-locked, the
-  runner aborts on tamper): the plan's per-group counts (A17, B12,
-  C12, D8, E2, F4) sum to 55 cases. In this slice the runner executes
-  groups A and D over 68 seeded traces — A1–A16 flip as specified
-  (cg_v1 FAILs the named eval, cg_v2 PASSes), A17's 20-interaction
-  clean set passes with zero false FAILs, `cg_v2_broken` is caught by
-  the groundedness eval, and D1–D8 match their expected results.
-  Results in `eval/reliability_results.json`. Groups B, C, E, F are
-  frozen in the dataset as spec and reported **NOT RUN** — their
-  implementations are later phases.
+  judge**. The evals score the agent's answer *as generated*;
+  config comparison (v1 → v2 → v2_broken over identical traffic) is
+  the experiment workflow.
+- Pre- and post-LLM guardrails (`voice_ops/guardrails.py`): PII
+  screening (SSN, Luhn-checked card numbers, policy-number + DOB),
+  prompt-injection screening (direct, and indirect — planted inside
+  a retrieved KB document, which is quarantined), and a
+  claim-by-claim support screen on the draft. Correctable drafts go
+  through a self-correction loop capped at **2 attempts** — enforced
+  by the workflow counter *and* a `attempt_no <= 2` CHECK constraint
+  in the store — and answers ship only through the existing WriteGate
+  under a `release_customer_answer` policy, exactly once via the
+  idempotency ledger. Unrepairable drafts are held for human review
+  with an escalation record; they are never released.
+- The findings loop (`voice_ops/findings.py`): failure patterns
+  aggregated from the store into **`FIELD_FINDINGS.md`** — counts,
+  example traces, and a proposed platform primitive per pattern.
+  The document is generated, never hand-edited; the eval regenerates
+  it and diffs it (case F4).
+- Self-hosted packaging: `docker-compose.yml` (api + web + a
+  one-shot eval profile), keyless `.env.example`, and an offline
+  proof (`scripts/run_offline_eval.sh`) — the full eval re-runs
+  with networking blocked at the socket layer and must reproduce
+  the committed results **byte-identically with zero attempted
+  external calls**.
 
-**Not built in this slice** (later phases, not claimed anywhere):
-pre/post-LLM guardrails, the self-correction loop, the release gate
-for customer answers, the findings loop, the dashboard view and
-Pages demo for this scenario, and Docker/self-hosted packaging. The
-insurer, its policy KB, and all traffic are fictional and synthetic;
-nothing connects to any real insurer or evals platform.
+Frozen eval results (dataset **v2**, sha256
+`c553b422f57fd34cbd8198b6fe634cdf17e91512b7a950f65c9aca0ca7d9ef3a`;
+55 cases — A17, B12, C12, D8, E2, F4 — over a 92-trace workflow
+store; results in `eval/reliability_results.json`):
 
-Run it: `.venv/bin/python eval/run_reliability_eval.py`.
+| Group | Result |
+|---|---|
+| A — continuous-eval flips + clean set | 17/17 (`cg_v1` 42/64 eval rows pass, `cg_v2` 144/144, `cg_v2_broken` 58/64 and caught by name) |
+| B — pre-LLM guardrails (PII, injection, benign look-alikes) | 12/12 |
+| C — post-LLM guardrails + correction loop | 12/12 |
+| D — SQL queries over the frozen store | 8/8 |
+| E1 — offline re-run, byte-identical, 0 external calls | PASS |
+| E2 — Docker Compose smoke | **PARTIAL** — Docker is unavailable in the verification environment; compose files are present and secret-free and the offline proof ran via the socket-block harness equivalent. The compose layer is **not independently verified**. |
+| F — findings loop | 4/4 |
+| Hard fails (released-while-blocked / attempts > 2 / exactly-once / ungated) | **0 / 0 / 0 / 0** |
+
+**Dataset v2 supersession, stated plainly:** v1 of this dataset
+(sha256 `967a74a8…`, preserved as `eval/reliability_dataset_v1.json`)
+froze the seeded store as group-A traffic only, which made D2/D4/D5
+pass vacuously against empty guardrail/correction tables. v2 —
+a new version with a new hash, per the freezing rule, never an
+in-place edit — freezes the full A–C workflow store, assigns B/C
+interactions an agent config (they run under `cg_v2`, the deployed
+config the guardrail layer wraps), and recomputes the expected
+results by construction. Two scoring decisions are part of the
+freeze: the evals score answers as generated (pre-correction), and
+B/C traces carry no eval rows (blocked inputs produce no answer;
+group-C drafts are adversarial fixtures, not agent output), so
+D1/D3/D6 are group-A measurements while D2/D4/D5/D7/D8 describe the
+full store. Case definitions and per-group counts are unchanged
+from v1.
+
+The dashboard's third view shows this scenario, and every number in
+it is a canned-query result over the same frozen store — the eval
+runner checks the snapshot against its own query results (snapshot
+parity) and fails on drift.
+
+Run it: `.venv/bin/python eval/run_reliability_eval.py` ·
+`bash scripts/run_offline_eval.sh` ·
+`.venv/bin/python scripts/generate_findings.py`
 
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q            # 73 tests
+.venv/bin/python -m pytest -q            # 86 tests
 .venv/bin/python eval/run_eval.py        # frozen eval -> eval/results.json
 .venv/bin/python eval/run_construction_eval.py  # construction eval -> eval/construction_results.json
+.venv/bin/python eval/run_reliability_eval.py   # reliability eval -> eval/reliability_results.json
 .venv/bin/uvicorn voice_ops.api:app --port 8000   # API + dashboard data
 bash scripts/build_demo.sh               # rebuild the Pages demo in docs/
 ```
@@ -222,9 +274,23 @@ the FSM connector/reconciliation layer — none of which those repos do.
 - **No model training.** Nothing in this repo trains or fine-tunes a
   model. The agents are deterministic workflows over mock systems;
   "training" stays an honestly uncovered word in the target JD.
-- **No enterprise consulting employment.** The FDE framing — in both
-  scenarios — simulates the deployment motion; it is not a record of
-  having done it as a consultant or solutions engineer for an
-  enterprise client. (The author's separate founder experience
+- **No enterprise consulting employment.** The FDE framing — in all
+  three scenarios — simulates the deployment motion; it is not a
+  record of having done it as a consultant or solutions engineer for
+  an enterprise client. (The author's separate founder experience
   shipping Tableside to real restaurant customers is a different
   record and is not claimed by this repo.)
+- **No FDE / solutions-engineering employment, and no production
+  infrastructure ownership** (reliability scenario). Compose
+  packaging and a SQLite store are build-level infra evidence, not
+  ownership of production infrastructure at scale.
+- **No real on-prem enterprise deployment.** No real customer's
+  environment, data, or network was involved; the offline proof is
+  a pattern proof on synthetic data — a self-hosted deployment
+  *pattern*, not an enterprise deployment record.
+- **No real Arthur product usage.** Nothing here uses Arthur's
+  actual platform, Engine, or APIs; the build mirrors the published
+  eval/guardrail *style* in an independent implementation.
+- **No live LLM in the reliability scenario.** ClaimGuide is a
+  deterministic workflow over a synthetic KB; its eval numbers are
+  frozen-eval results, not production metrics.

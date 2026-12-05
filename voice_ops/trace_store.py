@@ -87,11 +87,13 @@ def create_store(path: str) -> sqlite3.Connection:
 
 
 def ingest_trace(conn: sqlite3.Connection, trace: dict,
-                 eval_rows: list[dict]) -> None:
-    """Ingest one scored interaction: trace, spans, retrieved
-    documents, and its eval verdicts. Guardrail events and correction
-    attempts are ingested by the Phase 3 workflow when it exists; in
-    Phases 0-2 those tables are present but empty by design."""
+                 eval_rows: list[dict],
+                 guardrail_events: list[dict] = (),
+                 correction_attempts: list[dict] = ()) -> None:
+    """Ingest one interaction: trace, spans, retrieved documents,
+    its eval verdicts (empty for non-eval-scored workflow traces),
+    and — for workflow traces — its guardrail events and correction
+    attempts."""
     conn.execute(
         "INSERT INTO traces VALUES (?, ?, ?, ?, ?, ?)",
         (trace["trace_id"], trace["interaction_id"], trace["agent_config"],
@@ -111,6 +113,29 @@ def ingest_trace(conn: sqlite3.Connection, trace: dict,
             "INSERT INTO eval_results VALUES (?, ?, ?, ?, ?)",
             (trace["trace_id"], r["eval_name"], r["verdict"],
              r["failure_mode"], r["explanation"]))
+    for e in guardrail_events:
+        conn.execute(
+            "INSERT INTO guardrail_events VALUES (?, ?, ?, ?, ?)",
+            (trace["trace_id"], e["stage"], e["verdict"], e["reason"],
+             e["detail"]))
+    for a in correction_attempts:
+        conn.execute(
+            "INSERT INTO correction_attempts VALUES (?, ?, ?, ?)",
+            (trace["trace_id"], a["attempt_no"], a["flagged_claim"],
+             a["outcome"]))
+    conn.commit()
+
+
+def ingest_findings(conn: sqlite3.Connection,
+                    findings_rows: list[dict]) -> None:
+    """Ingest generated findings rows (see voice_ops/findings.py)."""
+    for f in findings_rows:
+        conn.execute(
+            "INSERT INTO findings VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (f["finding_id"], f["failure_mode"], f["pattern"],
+             f["occurrence_count"],
+             json.dumps(f["example_trace_ids"]),
+             f["proposed_primitive"], f["disposition"]))
     conn.commit()
 
 

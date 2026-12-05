@@ -43,7 +43,8 @@ def test_trace_ids_and_spans_are_deterministic():
     assert t1["trace_id"] == "trc-0007"
     assert telemetry.is_span_complete(t1)
     assert telemetry.span_completeness(t1) == \
-        {"retrieval": 1, "llm_call": 1, "eval": 4}
+        {"guardrail_pre": 1, "retrieval": 1, "llm_call": 1,
+         "guardrail_post": 1, "eval": 4}
 
 
 def test_store_tables_exist_and_documents_dedupe(tmp_path):

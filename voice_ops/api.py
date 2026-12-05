@@ -32,6 +32,47 @@ def _cases(kind: str) -> list[dict]:
     return [c for c in CASES if c["type"] == kind]
 
 
+def _reliability_snapshot() -> dict:
+    """Reliability scenario snapshot, computed from the same frozen
+    store the eval runner seeds: the dashboard's numbers ARE the
+    canned-query results over that store (the Phase 4 parity rule —
+    the eval runner checks this section against its own D-query
+    results and fails on any drift)."""
+    from .findings import aggregate_findings
+    from .reliability_workflow import seed_store
+    from .trace_store import run_query_file
+
+    dataset = json.loads(
+        (ROOT / "eval" / "reliability_dataset.json").read_text())
+    results_path = ROOT / "eval" / "reliability_results.json"
+    rel_results = (json.loads(results_path.read_text())
+                   if results_path.exists() else None)
+    conn, _workflow, records = seed_store(dataset)
+    d_queries = {}
+    for case in dataset["cases"]:
+        if case["group"] == "D":
+            sql = (ROOT / case["query_file"]).read_text()
+            d_queries[case["id"]] = [list(row)
+                                     for row in run_query_file(conn, sql)]
+    findings = [{"failure_mode": f["failure_mode"],
+                 "occurrence_count": f["occurrence_count"]}
+                for f in aggregate_findings(conn)]
+    traces = [{"trace_id": r["trace_id"], "case_id": r["case_id"],
+               "agent_config": r["agent_config"],
+               "intent": r["intent"], "outcome": r["outcome"],
+               "spans": [{"span_type": s["span_type"],
+                          "name": s["name"],
+                          "attributes": s["attributes"]}
+                         for s in r["trace"]["spans"]],
+               "eval_rows": r["eval_rows"],
+               "guardrail_events": r["guardrail_events"],
+               "correction_attempts": r["correction_attempts"]}
+              for r in records]
+    return {"results": rel_results, "d_queries": d_queries,
+            "findings": findings, "traces": traces,
+            "scenario": dataset["scenario"]}
+
+
 def build_snapshot() -> dict:
     """Everything the dashboard shows, computed from real runs."""
     results_path = ROOT / "eval" / "results.json"
@@ -96,6 +137,7 @@ def build_snapshot() -> dict:
                     "project": MockProjectPlatform().project}
 
     return {"results": results, "traces": traces,
+            "reliability": _reliability_snapshot(),
             "replay": {"baseline_passed": report["baseline"]["passed"],
                        "patched_passed": report["patched"]["passed"],
                        "flipped": report["flipped"],
@@ -154,6 +196,11 @@ def bookings() -> list:
 @app.get("/api/construction")
 def construction() -> dict:
     return snapshot()["construction"]
+
+
+@app.get("/api/reliability")
+def reliability() -> dict:
+    return snapshot()["reliability"]
 
 
 @app.post("/api/webhooks/{event_type}")

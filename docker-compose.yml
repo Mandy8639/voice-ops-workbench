@@ -1,0 +1,34 @@
+# Self-hosted packaging for the voice-ops workbench (build plan
+# section 4.6): the whole stack runs inside the customer's own
+# environment. No service takes an API key or reaches an external
+# endpoint — all state is the local SQLite trace store plus the
+# frozen JSON datasets, so the data plane never leaves the
+# customer's environment. .env.example documents that there are
+# no required secrets.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+  # One-shot: runs all three frozen eval suites and exits with the
+  # gate result.  docker compose --profile eval run --rm eval
+  eval:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    command: >
+      sh -c "python eval/run_eval.py &&
+             python eval/run_construction_eval.py &&
+             python eval/run_reliability_eval.py"
+    profiles:
+      - eval

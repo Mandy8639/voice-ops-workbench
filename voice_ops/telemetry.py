@@ -1,16 +1,22 @@
 """Telemetry for the reliability deployment scenario.
 
 Every ClaimGuide interaction produces a trace of OpenInference-style
-spans — ``retrieval``, ``llm_call``, and one ``eval`` span per
-continuous eval — with deterministic IDs (a seeded counter, never a
-UUID) and seeded duration attributes. No wall-clock values are
-recorded inside scored artifacts: durations are fixed per span type
-and labeled as seeded attributes, so a re-run of the same traffic
-produces byte-identical traces.
+spans with deterministic IDs (a seeded counter, never a UUID) and
+seeded duration attributes. No wall-clock values are recorded inside
+scored artifacts: durations are fixed per span type and labeled as
+seeded attributes, so a re-run of the same traffic produces
+byte-identical traces.
 
-Span taxonomy in Phases 0-2: ``retrieval``, ``llm_call``, ``eval``.
-Guardrail and correction spans join the taxonomy in Phase 3, when
-the workflow that emits them exists.
+Span taxonomy (full workflow, Phases 3-6): ``guardrail_pre``,
+``retrieval``, ``llm_call``, ``guardrail_post``,
+``correction_attempt``, ``eval``. The workflow
+(``reliability_workflow``) emits the operational spans; this module
+assigns IDs/durations and appends one ``eval`` span per continuous
+eval for eval-scored interactions.
+
+A bare ClaimGuide record (no workflow spans — the unit-test path)
+is synthesized into the same taxonomy with allow-verdict guardrail
+spans, so span-completeness has one meaning across the repo.
 """
 
 from __future__ import annotations
@@ -19,45 +25,72 @@ EVAL_SPAN_NAMES = ["groundedness", "completeness", "topic_adherence",
                    "goal_accuracy"]
 
 # Seeded durations (ms) per span type — attributes, not measurements.
-DURATIONS_MS = {"retrieval": 12, "llm_call": 40, "eval": 5}
+DURATIONS_MS = {"retrieval": 12, "llm_call": 40, "eval": 5,
+                "guardrail_pre": 3, "guardrail_post": 4,
+                "correction_attempt": 6}
 
-# The span-completeness contract for a Phase 0-2 interaction trace.
-REQUIRED_SPANS = {"retrieval": 1, "llm_call": 1, "eval": 4}
+# The span-completeness contract for a workflow interaction trace
+# with no correction attempts (the A17 clean-set shape).
+REQUIRED_SPANS = {"guardrail_pre": 1, "retrieval": 1, "llm_call": 1,
+                  "guardrail_post": 1, "eval": 4}
+
+
+def _synthesized_spans(record: dict) -> list[dict]:
+    """Operational spans for a bare agent record (no workflow)."""
+    return [
+        {"span_type": "guardrail_pre", "name": "guardrail.pre_screen",
+         "attributes": {"verdict": "allow", "reason": "allow",
+                        "input.value": record["question"]}},
+        {"span_type": "retrieval", "name": "kb_retrieval",
+         "attributes": {
+             "retrieval.doc_ids": [d["doc_id"]
+                                   for d in record["retrieved_docs"]],
+             "retrieval.sections": [d["section"]
+                                    for d in record["retrieved_docs"]],
+             "input.value": record["question"]}},
+        {"span_type": "llm_call", "name": "claimguide_answer",
+         "attributes": {
+             "llm.model_name": "claimguide-deterministic",
+             "input.value": record["question"],
+             "output.value": " ".join(c["text"]
+                                      for c in record["claims"])}},
+        {"span_type": "guardrail_post", "name": "guardrail.post_screen",
+         "attributes": {"verdict": "allow", "failure_mode": None}},
+    ]
 
 
 def build_trace(record: dict, seq: int) -> dict:
-    """Build the trace for one scored interaction record.
+    """Build the trace for one interaction record.
 
     ``seq`` is the caller's deterministic sequence number; trace and
-    span IDs derive from it alone."""
+    span IDs derive from it alone. Workflow records carry their own
+    ``spans``; bare agent records get the synthesized taxonomy."""
     trace_id = f"trc-{seq:04d}"
+    raw_spans = record.get("spans") or _synthesized_spans(record)
     spans = []
-
-    def add(span_type: str, name: str, attributes: dict) -> None:
-        attrs = dict(attributes)
-        attrs["duration_ms"] = DURATIONS_MS[span_type]
+    for raw in raw_spans:
         spans.append({
             "span_id": f"{trace_id}-s{len(spans) + 1}",
             "trace_id": trace_id,
-            "span_type": span_type,
-            "name": name,
-            "attributes": attrs,
+            "span_type": raw["span_type"],
+            "name": raw["name"],
+            "attributes": {**raw["attributes"],
+                           "duration_ms": DURATIONS_MS[raw["span_type"]]},
             "status": "ok",
         })
-
-    add("retrieval", "kb_retrieval", {
-        "retrieval.doc_ids": [d["doc_id"] for d in record["retrieved_docs"]],
-        "retrieval.sections": [d["section"]
-                                for d in record["retrieved_docs"]],
-        "input.value": record["question"],
-    })
-    add("llm_call", "claimguide_answer", {
-        "llm.model_name": "claimguide-deterministic",
-        "input.value": record["question"],
-        "output.value": " ".join(c["text"] for c in record["claims"]),
-    })
-    for eval_name in EVAL_SPAN_NAMES:
-        add("eval", f"eval.{eval_name}", {"eval_name": eval_name})
+    # Eval spans: workflow records carry eval_rows when eval-scored;
+    # bare agent records (the unit-test path) are always scored.
+    if record.get("eval_rows") or "spans" not in record:
+        for eval_name in EVAL_SPAN_NAMES:
+            spans.append({
+                "span_id": f"{trace_id}-s{len(spans) + 1}",
+                "trace_id": trace_id,
+                "span_type": "eval",
+                "name": f"eval.{eval_name}",
+                "attributes": {"eval_name": eval_name,
+                               "duration_ms": DURATIONS_MS["eval"]},
+                "status": "ok",
+            })
 
     return {
         "trace_id": trace_id,

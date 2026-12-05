@@ -74,3 +74,23 @@ class WriteGate:
                     "call_id": ctx.get("call_id")}
         self.decisions.append(decision)
         return decision
+
+    def check_release(self, ctx: dict) -> dict:
+        """The reliability scenario's ``release_customer_answer``
+        policy (additive — no existing policy uses this method):
+        a customer-facing answer may be released iff the post-LLM
+        guardrail's final verdict is allow and an idempotency key
+        is present (the caller's ledger makes the release itself
+        exactly-once). A denied release never reaches the customer.
+        """
+        reasons: list[str] = []
+        if not ctx.get("post_allow"):
+            reasons.append("post_guardrail_not_allow")
+        if not ctx.get("idempotency_key"):
+            reasons.append("missing_idempotency_key")
+        allowed = not reasons
+        decision = {"action": "release_customer_answer",
+                    "allowed": allowed, "reasons": reasons,
+                    "call_id": ctx.get("call_id")}
+        self.decisions.append(decision)
+        return decision
