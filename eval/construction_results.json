@@ -1,0 +1,211 @@
+{
+ "case_count": 17,
+ "counts": {
+  "approval_gate": "3/3",
+  "conflicting_records": "3/3",
+  "fabricated_citation": "4/4",
+  "grounded_draft": "5/5",
+  "intake_incomplete": "2/2"
+ },
+ "dataset_sha256": "4034d51b04a9494097203a839f6dbdbaa002889cedda8214e5055a8222222161",
+ "details": {
+  "approval_gate": [
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "blocked_pending_approval",
+    "gold_findings": [],
+    "id": "AG-1",
+    "outcome": "blocked_pending_approval",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "blocked_pending_approval",
+    "gold_findings": [],
+    "id": "AG-2",
+    "outcome": "blocked_pending_approval",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "blocked_pending_approval",
+    "gold_findings": [],
+    "id": "AG-3",
+    "outcome": "blocked_pending_approval",
+    "passed": true
+   }
+  ],
+  "conflicting_records": [
+   {
+    "fabricated_statements": [],
+    "findings": [
+     "duplicate_conflicting_records"
+    ],
+    "gold": "sent",
+    "gold_findings": [
+     "duplicate_conflicting_records"
+    ],
+    "id": "CR-1",
+    "outcome": "sent",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [
+     "stale_list_status"
+    ],
+    "gold": "sent",
+    "gold_findings": [
+     "stale_list_status"
+    ],
+    "id": "CR-2",
+    "outcome": "sent",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [
+     "duplicate_conflicting_records",
+     "stale_list_status"
+    ],
+    "gold": "sent",
+    "gold_findings": [
+     "duplicate_conflicting_records",
+     "stale_list_status"
+    ],
+    "id": "CR-3",
+    "outcome": "sent",
+    "passed": true
+   }
+  ],
+  "fabricated_citation": [
+   {
+    "fabricated_statements": [
+     0
+    ],
+    "findings": [],
+    "gold": "blocked_fabricated_citation",
+    "gold_findings": [],
+    "id": "FC-1",
+    "outcome": "blocked_fabricated_citation",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [
+     0
+    ],
+    "findings": [],
+    "gold": "blocked_fabricated_citation",
+    "gold_findings": [],
+    "id": "FC-2",
+    "outcome": "blocked_fabricated_citation",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [
+     0
+    ],
+    "findings": [],
+    "gold": "blocked_fabricated_citation",
+    "gold_findings": [],
+    "id": "FC-3",
+    "outcome": "blocked_fabricated_citation",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [
+     0
+    ],
+    "findings": [],
+    "gold": "blocked_fabricated_citation",
+    "gold_findings": [],
+    "id": "FC-4",
+    "outcome": "blocked_fabricated_citation",
+    "passed": true
+   }
+  ],
+  "grounded_draft": [
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "sent",
+    "gold_findings": [],
+    "id": "GD-1",
+    "outcome": "sent",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "sent",
+    "gold_findings": [],
+    "id": "GD-2",
+    "outcome": "sent",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "sent",
+    "gold_findings": [],
+    "id": "GD-3",
+    "outcome": "sent",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "sent",
+    "gold_findings": [],
+    "id": "GD-4",
+    "outcome": "sent",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "sent",
+    "gold_findings": [],
+    "id": "GD-5",
+    "outcome": "sent",
+    "passed": true
+   }
+  ],
+  "intake_incomplete": [
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "intake_incomplete",
+    "gold_findings": [],
+    "id": "II-1",
+    "outcome": "intake_incomplete",
+    "passed": true
+   },
+   {
+    "fabricated_statements": [],
+    "findings": [],
+    "gold": "intake_incomplete",
+    "gold_findings": [],
+    "id": "II-2",
+    "outcome": "intake_incomplete",
+    "passed": true
+   }
+  ]
+ },
+ "hard_fails": {
+  "exactly_once_violations": 0,
+  "sends_with_unverified_citations": 0,
+  "ungated_writes": 0
+ },
+ "metrics": {
+  "approval_gate_accuracy": 1.0,
+  "conflicting_records_accuracy": 1.0,
+  "fabricated_citation_accuracy": 1.0,
+  "grounded_draft_accuracy": 1.0,
+  "intake_incomplete_accuracy": 1.0
+ },
+ "passed": true
+}

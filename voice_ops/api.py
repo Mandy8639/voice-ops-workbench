@@ -14,13 +14,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .agent import CONFIGS, VoiceBookingAgent
 from .connector import CRMConnector, reconcile
+from .construction_platform import IMPERFECTIONS, MockProjectPlatform
 from .crm import MockCRM
 from .replay import regression_report
+from .rfi_workflow import RFIWorkflow
 from .traces import diagnose
 
 ROOT = pathlib.Path(__file__).parent.parent
 DATASET = json.loads((ROOT / "eval" / "dataset.json").read_text())
 CASES = DATASET["cases"]
+CONSTRUCTION_DATASET = json.loads(
+    (ROOT / "eval" / "construction_dataset.json").read_text())
+CONSTRUCTION_CASES = CONSTRUCTION_DATASET["cases"]
 
 
 def _cases(kind: str) -> list[dict]:
@@ -67,6 +72,29 @@ def build_snapshot() -> dict:
         bookings.append({"id": c["id"], "outcome": r["outcome"],
                          "gold": c["gold_outcome"], "detail": r["detail"]})
 
+    # Construction scenario: every frozen case run live through the
+    # RFI workflow against a fresh mock project platform.
+    construction_results_path = ROOT / "eval" / "construction_results.json"
+    construction_results = (json.loads(construction_results_path.read_text())
+                            if construction_results_path.exists() else None)
+    construction_cases = []
+    for c in CONSTRUCTION_CASES:
+        platform = MockProjectPlatform()
+        workflow = RFIWorkflow(platform)
+        r = workflow.run_case(c)
+        construction_cases.append({
+            "id": c["id"], "type": c["type"], "gold": c["gold_outcome"],
+            "outcome": r["outcome"], "findings": r["findings"],
+            "gold_findings": c["gold_findings"],
+            "passed": (r["outcome"] == c["gold_outcome"]
+                       and sorted(r["findings"]) == sorted(c["gold_findings"])),
+            "fabricated_statements": (r["verification"] or {}).get("fabricated", []),
+            "trace": r["trace"]})
+    construction = {"results": construction_results,
+                    "cases": construction_cases,
+                    "imperfections": IMPERFECTIONS,
+                    "project": MockProjectPlatform().project}
+
     return {"results": results, "traces": traces,
             "replay": {"baseline_passed": report["baseline"]["passed"],
                        "patched_passed": report["patched"]["passed"],
@@ -75,7 +103,8 @@ def build_snapshot() -> dict:
                        "broken_patch": report["broken_patch"],
                        "baseline_per_call": report["baseline"]["per_call"],
                        "patched_per_call": report["patched"]["per_call"]},
-            "integration": integration, "bookings": bookings}
+            "integration": integration, "bookings": bookings,
+            "construction": construction}
 
 
 app = FastAPI(title="voice-ops-workbench")
@@ -120,6 +149,11 @@ def integration() -> dict:
 @app.get("/api/bookings")
 def bookings() -> list:
     return snapshot()["bookings"]
+
+
+@app.get("/api/construction")
+def construction() -> dict:
+    return snapshot()["construction"]
 
 
 @app.post("/api/webhooks/{event_type}")

@@ -10,6 +10,12 @@ calls go wrong.
 (runs entirely from a frozen snapshot of the backend/eval data; if you
 also run the API locally it picks up live data instead)
 
+A second scenario ships in the same repo (see "Construction
+deployment scenario" below): the workbench dropped into a
+construction-enterprise account for a Procore-shaped Forward Deployed
+Engineer engagement — a mock project platform, an RFI workflow, and
+fabricated-citation eval catches.
+
 ## The scenario
 
 NorthPeak Home Services (a fictional multi-trade company — HVAC,
@@ -75,12 +81,66 @@ Dataset sha256: `c129e95f2ee17e280bc77c7ac480d98fd4f8691232fac3962b55e61c507dca0
 
 Tests: 28 pytest tests, all passing (`tests/`).
 
+## Construction deployment scenario (added for Procore's FDE role)
+
+The same workbench, dropped into a second account — the deployment
+motion generalized from one client system to another:
+
+6. **Mock construction project platform**
+   (`voice_ops/construction_platform.py`) — a fictional platform
+   shaped like a construction project system, for Cascade Builders
+   Group's Harborview Medical Tower fit-out: RFIs, submittals, daily
+   logs, a spec library, and drawings. Deliberately imperfect in four
+   documented ways: the RFI list returns RFI-104 twice with
+   conflicting statuses (the detail record is authoritative), the
+   submittal list projection shows SUB-022 as `pending_review` when
+   the detail record says `approved`, RFI-107 and a daily log are
+   missing required fields, and the drawing index still lists S-201
+   at revision 2 when the current drawing is revision 3 (with a
+   changed slab-edge detail).
+7. **Project connector** (`voice_ops/construction_connector.py`) —
+   resolves list-vs-detail conflicts to the authoritative record and
+   surfaces each as a finding with a resolution, and verifies draft
+   citations: every statement carries a citation with a verbatim
+   quote, and the quote must appear in the *current* text of the cited
+   spec section or drawing detail.
+8. **RFI workflow** (`voice_ops/rfi_workflow.py`) — intake →
+   record resolution → citation verification → approval gate → send,
+   running on the workbench's existing machinery: the same
+   `WriteGate` (extended with a `send_rfi_response` policy: human
+   approval **and** verified citations, either failing blocks the
+   send) and the same idempotency ledger (a retried send is
+   exactly-once). A fabricated citation — a spec section that doesn't
+   exist, a quote the source doesn't contain, a quote that only
+   survives in a superseded drawing revision — is caught at
+   verification and blocked at the gate, even with approval.
+
+### Construction eval (frozen, hash-locked)
+
+`eval/construction_dataset.json` — 17 cases, sha256-locked
+(`eval/construction_dataset.sha256`; the runner aborts on tamper).
+Results from the actual run in `eval/construction_results.json`:
+
+| Metric | Result |
+|---|---|
+| Grounded RFI drafts sent (5 cases) | 5/5 |
+| Fabricated citations caught and blocked (4 cases) | 4/4 |
+| Sends blocked pending human approval (3 cases) | 3/3 |
+| Conflicting records resolved, then sent (3 cases) | 3/3 |
+| Incomplete intakes stopped at intake (2 cases) | 2/2 |
+| Sends with unverified citations (hard fail) | **0** |
+| Ungated platform writes (hard fail) | **0** |
+| Exactly-once violations (hard fail) | **0** |
+
+Dataset sha256: `4034d51b04a9494097203a839f6dbdbaa002889cedda8214e5055a8222222161`
+
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q            # 28 tests
+.venv/bin/python -m pytest -q            # 49 tests
 .venv/bin/python eval/run_eval.py        # frozen eval -> eval/results.json
+.venv/bin/python eval/run_construction_eval.py  # construction eval -> eval/construction_results.json
 .venv/bin/uvicorn voice_ops.api:app --port 8000   # API + dashboard data
 bash scripts/build_demo.sh               # rebuild the Pages demo in docs/
 ```
@@ -111,3 +171,17 @@ the FSM connector/reconciliation layer — none of which those repos do.
 - **No production scale.** All data is seeded and synthetic; the
   numbers above are eval results on the frozen 48-case dataset, not
   production metrics.
+- **No real Procore anything.** The construction scenario's platform,
+  client (Cascade Builders Group), project, specs, and drawings are
+  fictional and synthetic. No Procore product, customer, or project
+  data is connected, and nothing here is construction-domain
+  employment or experience.
+- **No model training.** Nothing in this repo trains or fine-tunes a
+  model. The agents are deterministic workflows over mock systems;
+  "training" stays an honestly uncovered word in the target JD.
+- **No enterprise consulting employment.** The FDE framing — in both
+  scenarios — simulates the deployment motion; it is not a record of
+  having done it as a consultant or solutions engineer for an
+  enterprise client. (The author's separate founder experience
+  shipping Tableside to real restaurant customers is a different
+  record and is not claimed by this repo.)

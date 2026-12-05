@@ -6,8 +6,8 @@ const API = "http://localhost:8000";
 
 async function loadFromApi(): Promise<Snap | null> {
   try {
-    const [summary, traces, replay, integration, bookings] = await Promise.all(
-      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings"]
+    const [summary, traces, replay, integration, bookings, construction] = await Promise.all(
+      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction"]
         .map(async (p) => {
           const r = await fetch(`${API}${p}`, { signal: AbortSignal.timeout(1500) });
           if (!r.ok) throw new Error(p);
@@ -16,7 +16,7 @@ async function loadFromApi(): Promise<Snap | null> {
     );
     return {
       results: summary.results,
-      traces, replay, integration, bookings,
+      traces, replay, integration, bookings, construction,
     } as Snap;
   } catch {
     return null; // API unreachable -> bundled frozen snapshot
@@ -180,6 +180,68 @@ export default function App() {
           </table>
         </div>
       </div>
+
+      <h2>Construction deployment scenario — an FDE engagement, end to end</h2>
+      <p className="sub">
+        The same workbench dropped into a second account: {snap.construction.project.client},
+        building “{snap.construction.project.name}”. A mock construction project
+        platform (RFIs, submittals, daily logs, specs, drawings) with its own
+        documented imperfections; an RFI workflow that takes each request from
+        intake to a grounded draft, verifies every citation against the current
+        source documents, and sends only through a human approval gate.
+      </p>
+      <div className="banner">
+        Fictional client and synthetic project data. The platform is a mock
+        shaped like a construction project system — no real Procore product,
+        customer, or project data is connected.
+      </div>
+      <div className="cards">
+        <div className="card"><div className="big">{snap.construction.results.counts.grounded_draft}</div>
+          <div className="label">Grounded RFI drafts sent</div></div>
+        <div className="card"><div className="big">{snap.construction.results.counts.fabricated_citation}</div>
+          <div className="label">Fabricated citations caught &amp; blocked</div></div>
+        <div className="card"><div className="big">{snap.construction.results.counts.approval_gate}</div>
+          <div className="label">Sends blocked pending human approval</div></div>
+        <div className="card"><div className="big">{snap.construction.results.counts.conflicting_records}</div>
+          <div className="label">Conflicting records resolved &amp; sent</div></div>
+        <div className="card"><div className="big">{snap.construction.results.counts.intake_incomplete}</div>
+          <div className="label">Incomplete intakes stopped at intake</div></div>
+        <div className="card"><div className="big">
+          {snap.construction.results.hard_fails.sends_with_unverified_citations} / {snap.construction.results.hard_fails.ungated_writes} / {snap.construction.results.hard_fails.exactly_once_violations}</div>
+          <div className="label">Unverified sends / ungated writes / exactly-once violations (hard fail if &gt; 0)</div></div>
+      </div>
+      <p className="muted mono">construction dataset sha256: {snap.construction.results.dataset_sha256}</p>
+      <div className="grid2">
+        <div>
+          <h3>Documented platform imperfections</h3>
+          {snap.construction.imperfections.map((f: any, i: number) => (
+            <p key={i}><span className="pill">{f.code}</span> {f.detail}</p>
+          ))}
+        </div>
+        <div>
+          <h3>How a fabricated citation dies</h3>
+          <p className="sub">
+            Every draft statement carries a citation with a verbatim quote. The
+            connector checks the quote against the <i>current</i> source text —
+            a spec section that doesn't exist, a quote the section doesn't
+            contain, or a quote that only survives in a superseded drawing
+            revision all fail verification, and the gate denies the send even
+            with human approval.
+          </p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Case</th><th>Type</th><th>Gold</th><th>Outcome</th><th>Findings</th></tr></thead>
+        <tbody>
+          {snap.construction.cases.map((c: any) => (
+            <tr key={c.id}>
+              <td className="mono">{c.id}</td><td>{c.type}</td><td>{c.gold}</td>
+              <td className={c.passed ? "pass" : "fail"}>{c.outcome}</td>
+              <td>{c.findings.length ? c.findings.join(", ") : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

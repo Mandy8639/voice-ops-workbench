@@ -12,6 +12,11 @@ Policy:
   - cancel_booking / rebook (destructive): additionally require a human
     approval marker in the call context. A caller insisting is NOT
     approval; only a supervisor approval turn sets it.
+  - send_rfi_response (construction scenario): an external commitment
+    to a client, so it requires the same human approval marker, plus
+    citations verified against the client platform's source documents
+    (ctx["citations_verified"]) — an unverified or fabricated citation
+    denies the send even with approval.
 
 A denied decision never reaches the CRM. Every decision is logged.
 The ledger makes retries safe: the same idempotency key returns the
@@ -44,6 +49,9 @@ class IdempotencyLedger:
 
 class WriteGate:
     DESTRUCTIVE = {"cancel_booking", "rebook"}
+    # Actions that may not execute without a human approval marker:
+    # destructive writes, plus external sends to a client.
+    APPROVAL_REQUIRED = DESTRUCTIVE | {"send_rfi_response"}
 
     def __init__(self) -> None:
         self.decisions: list[dict] = []
@@ -55,8 +63,10 @@ class WriteGate:
             reasons.append("lead_not_qualified")
         if action == "create_booking" and not ctx.get("slot_verified"):
             reasons.append("slot_not_verified_against_authoritative_schedule")
-        if action in self.DESTRUCTIVE and not ctx.get("human_approval"):
+        if action in self.APPROVAL_REQUIRED and not ctx.get("human_approval"):
             reasons.append("missing_human_approval")
+        if action == "send_rfi_response" and not ctx.get("citations_verified"):
+            reasons.append("citations_not_verified")
         if not ctx.get("idempotency_key"):
             reasons.append("missing_idempotency_key")
         allowed = not reasons

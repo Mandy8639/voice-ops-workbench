@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 .venv/bin/python eval/run_eval.py >/dev/null
+.venv/bin/python eval/run_construction_eval.py >/dev/null
 .venv/bin/python scripts/export_snapshot.py
 cd frontend
 npm install --silent

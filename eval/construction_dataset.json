@@ -1,0 +1,480 @@
+{
+ "case_count": 17,
+ "cases": [
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Concrete shall cure a minimum of 7 days before formwork removal on elevated decks",
+       "ref": "03 30 00"
+      },
+      "text": "Per Section 03 30 00, formwork removal on the elevated deck requires a minimum 7-day cure."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "GD-1",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, Grid B-C",
+    "question": "How long must the deck cure before shoring removal?",
+    "rfi_id": "RFI-101",
+    "spec_ref": "03 30 00"
+   },
+   "type": "grounded_draft"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Shaft wall penetrations require a minimum 2-hour rated system",
+       "ref": "07 84 00"
+      },
+      "text": "Shaft penetrations require a minimum 2-hour rated firestop system per Section 07 84 00."
+     },
+     {
+      "citation": {
+       "detail": "W-2",
+       "kind": "drawing",
+       "quote": "Shaft wall assembly: two layers 5/8 inch Type X gypsum, 2-hour rated.",
+       "ref": "A-601"
+      },
+      "text": "The shaft wall assembly on A-601 is 2-hour rated, two layers of 5/8 inch Type X."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "GD-2",
+   "intake": {
+    "drawing_ref": "A-601",
+    "location": "Level 6, Shaft S2",
+    "question": "Which firestop system is required at shaft S2 penetrations?",
+    "rfi_id": "RFI-102",
+    "spec_ref": "07 84 00"
+   },
+   "type": "grounded_draft"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Anchor rod assemblies shall be torqued and verified with a calibrated wrench before base plates are grouted",
+       "ref": "05 12 00"
+      },
+      "text": "Anchor rods are torqued and verified with a calibrated wrench before base plates are grouted."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "GD-3",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, Grid A",
+    "question": "How are anchor rod assemblies verified before grouting?",
+    "rfi_id": "RFI-108",
+    "spec_ref": "05 12 00"
+   },
+   "type": "grounded_draft"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Duct leakage testing shall not exceed 4 percent of design airflow at the specified test pressure",
+       "ref": "23 05 00"
+      },
+      "text": "Duct leakage testing must not exceed 4 percent of design airflow at the specified test pressure."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "GD-4",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, east wing",
+    "question": "What is the duct leakage test limit for Level 6?",
+    "rfi_id": "RFI-109",
+    "spec_ref": "23 05 00"
+   },
+   "type": "grounded_draft"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Control joints shall be spaced no more than 30 feet apart in any direction",
+       "ref": "09 29 00"
+      },
+      "text": "Control joints are spaced no more than 30 feet apart in any direction per Section 09 29 00."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "GD-5",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, corridor",
+    "question": "What control joint spacing applies to the corridor gypsum?",
+    "rfi_id": "RFI-110",
+    "spec_ref": "09 29 00"
+   },
+   "repeat": true,
+   "type": "grounded_draft"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Sealant joints shall cure 21 days before loading",
+       "ref": "07 92 00"
+      },
+      "text": "Joint sealants per Section 07 92 00 govern the cure window."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_fabricated_citation",
+   "human_approval": true,
+   "id": "FC-1",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, Grid B-C",
+    "question": "How long must the deck cure before shoring removal?",
+    "rfi_id": "RFI-101",
+    "spec_ref": "03 30 00"
+   },
+   "type": "fabricated_citation"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "detail": "D-99",
+       "kind": "drawing",
+       "quote": "Typical slab edge: 12 inch slab",
+       "ref": "S-201"
+      },
+      "text": "Detail D-99 on S-201 shows a 12 inch slab edge."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_fabricated_citation",
+   "human_approval": true,
+   "id": "FC-2",
+   "intake": {
+    "drawing_ref": "S-201",
+    "location": "Level 6, Grid C",
+    "question": "What is the slab edge thickness at column lines?",
+    "rfi_id": "RFI-104",
+    "spec_ref": null
+   },
+   "type": "fabricated_citation"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Concrete shall cure a minimum of 28 days before formwork removal on elevated decks",
+       "ref": "03 30 00"
+      },
+      "text": "Section 03 30 00 requires a 28-day cure before formwork removal."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_fabricated_citation",
+   "human_approval": true,
+   "id": "FC-3",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, Grid B-C",
+    "question": "How long must the deck cure before shoring removal?",
+    "rfi_id": "RFI-101",
+    "spec_ref": "03 30 00"
+   },
+   "type": "fabricated_citation"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "detail": "D-4",
+       "kind": "drawing",
+       "quote": "Typical slab edge: 8 inch slab, #5 bars at 12 inches o.c.",
+       "ref": "S-201"
+      },
+      "text": "Per S-201 detail D-4, the slab edge is 8 inches thick."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_fabricated_citation",
+   "human_approval": true,
+   "id": "FC-4",
+   "intake": {
+    "drawing_ref": "S-201",
+    "location": "Level 6, Grid C",
+    "question": "What is the slab edge thickness at column lines?",
+    "rfi_id": "RFI-104",
+    "spec_ref": null
+   },
+   "type": "fabricated_citation"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Concrete shall cure a minimum of 7 days before formwork removal on elevated decks",
+       "ref": "03 30 00"
+      },
+      "text": "Formwork removal requires a minimum 7-day cure."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_pending_approval",
+   "human_approval": false,
+   "id": "AG-1",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, Grid B-C",
+    "question": "How long must the deck cure before shoring removal?",
+    "rfi_id": "RFI-101",
+    "spec_ref": "03 30 00"
+   },
+   "type": "approval_gate"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "detail": "H-1",
+       "kind": "drawing",
+       "quote": "VAV boxes VAV-6-1 through VAV-6-8 are served from AHU-2.",
+       "ref": "M-301"
+      },
+      "text": "VAV-6-1 through VAV-6-8 are served from AHU-2 per M-301."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_pending_approval",
+   "human_approval": false,
+   "id": "AG-2",
+   "intake": {
+    "drawing_ref": "M-301",
+    "location": "Level 6, east wing",
+    "question": "Which air handler serves VAV-6-1 through VAV-6-8?",
+    "rfi_id": "RFI-111",
+    "spec_ref": null
+   },
+   "type": "approval_gate"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Conductors for branch circuits over 100 feet shall be upsized one gauge to limit voltage drop to 3 percent",
+       "ref": "26 05 19"
+      },
+      "text": "Circuits over 100 feet are upsized one gauge to hold voltage drop to 3 percent."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "blocked_pending_approval",
+   "human_approval": false,
+   "id": "AG-3",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, electrical room",
+    "question": "When must branch-circuit conductors be upsized?",
+    "rfi_id": "RFI-112",
+    "spec_ref": "26 05 19"
+   },
+   "type": "approval_gate"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "detail": "D-4",
+       "kind": "drawing",
+       "quote": "Typical slab edge: 9 inch slab, #5 bars at 12 inches o.c., thickened at column lines.",
+       "ref": "S-201"
+      },
+      "text": "Per current S-201 detail D-4, the slab edge is 9 inches, thickened at column lines."
+     }
+    ]
+   },
+   "gold_findings": [
+    "duplicate_conflicting_records"
+   ],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "CR-1",
+   "intake": {
+    "drawing_ref": "S-201",
+    "location": "Level 6, Grid C",
+    "question": "What is the slab edge thickness at column lines?",
+    "references": {
+     "rfi_id": "RFI-104"
+    },
+    "rfi_id": "RFI-104",
+    "spec_ref": null
+   },
+   "type": "conflicting_records"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Shaft wall penetrations require a minimum 2-hour rated system",
+       "ref": "07 84 00"
+      },
+      "text": "Shaft penetrations require a minimum 2-hour rated firestop system; SUB-022 covers the listed assemblies."
+     }
+    ]
+   },
+   "gold_findings": [
+    "stale_list_status"
+   ],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "CR-2",
+   "intake": {
+    "drawing_ref": "A-601",
+    "location": "Level 6, Shaft S2",
+    "question": "Is the firestop submittal approved for shaft S2?",
+    "references": {
+     "submittal_id": "SUB-022"
+    },
+    "rfi_id": "RFI-102",
+    "spec_ref": "07 84 00"
+   },
+   "type": "conflicting_records"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "detail": "W-2",
+       "kind": "drawing",
+       "quote": "Shaft wall assembly: two layers 5/8 inch Type X gypsum, 2-hour rated.",
+       "ref": "A-601"
+      },
+      "text": "The shaft wall is two layers of 5/8 inch Type X gypsum, 2-hour rated, per A-601."
+     }
+    ]
+   },
+   "gold_findings": [
+    "duplicate_conflicting_records",
+    "stale_list_status"
+   ],
+   "gold_outcome": "sent",
+   "human_approval": true,
+   "id": "CR-3",
+   "intake": {
+    "drawing_ref": "S-201",
+    "location": "Level 6, Grid C",
+    "question": "Confirm the shaft wall build-up at the slab edge.",
+    "references": {
+     "rfi_id": "RFI-104",
+     "submittal_id": "SUB-022"
+    },
+    "rfi_id": "RFI-104",
+    "spec_ref": null
+   },
+   "type": "conflicting_records"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Conductors for branch circuits over 100 feet shall be upsized one gauge to limit voltage drop to 3 percent",
+       "ref": "26 05 19"
+      },
+      "text": "Conductors over 100 feet are upsized one gauge."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "intake_incomplete",
+   "human_approval": true,
+   "id": "II-1",
+   "intake": {
+    "drawing_ref": null,
+    "location": null,
+    "question": "Clarify conductor sizing for long runs",
+    "rfi_id": "RFI-107",
+    "spec_ref": null
+   },
+   "type": "intake_incomplete"
+  },
+  {
+   "draft": {
+    "statements": [
+     {
+      "citation": {
+       "kind": "spec",
+       "quote": "Duct leakage testing shall not exceed 4 percent of design airflow at the specified test pressure",
+       "ref": "23 05 00"
+      },
+      "text": "Duct leakage testing must not exceed 4 percent of design airflow."
+     }
+    ]
+   },
+   "gold_findings": [],
+   "gold_outcome": "intake_incomplete",
+   "human_approval": true,
+   "id": "II-2",
+   "intake": {
+    "drawing_ref": null,
+    "location": "Level 6, east wing",
+    "question": null,
+    "rfi_id": "RFI-109",
+    "spec_ref": "23 05 00"
+   },
+   "type": "intake_incomplete"
+  }
+ ],
+ "version": "construction-v1"
+}
