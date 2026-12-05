@@ -1,0 +1,43 @@
+{
+  "F1": {
+    "occurrence_count": 12,
+    "top_failure_mode": "superseded_version"
+  },
+  "F2": {
+    "counts_by_failure_mode": {
+      "goal_element_missing": 4,
+      "missing_required_element": 4,
+      "off_topic_retrieval": 6,
+      "superseded_version": 12,
+      "unsupported_claim": 2
+    }
+  },
+  "F3": {
+    "rule": "every example trace ID cited in FIELD_FINDINGS.md resolves to a trace in the store carrying the named failure mode"
+  },
+  "F4": {
+    "rule": "regenerating FIELD_FINDINGS.md from the same store produces a byte-identical document"
+  },
+  "ranked_patterns": [
+    {
+      "failure_mode": "superseded_version",
+      "occurrence_count": 12
+    },
+    {
+      "failure_mode": "off_topic_retrieval",
+      "occurrence_count": 6
+    },
+    {
+      "failure_mode": "goal_element_missing",
+      "occurrence_count": 4
+    },
+    {
+      "failure_mode": "missing_required_element",
+      "occurrence_count": 4
+    },
+    {
+      "failure_mode": "unsupported_claim",
+      "occurrence_count": 2
+    }
+  ]
+}

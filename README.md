@@ -134,11 +134,54 @@ Results from the actual run in `eval/construction_results.json`:
 
 Dataset sha256: `4034d51b04a9494097203a839f6dbdbaa002889cedda8214e5055a8222222161`
 
+## Agent-reliability deployment scenario — first slice (Phases 0–2)
+
+A third scenario, built for an agent-evals/guardrails FDE role: a
+fictional regulated insurer, **Meridian Mutual**, whose claims agent
+**ClaimGuide** is live but unmeasured. The mock environment ships
+five documented defects (a stale KB index serving a superseded policy
+version, a missing exclusion clause, a skipped citation step,
+off-topic retrieval, and a claim-status path that never states the
+status) across three agent configs (`cg_v1`, `cg_v2`, and a
+deliberately broken patch, `cg_v2_broken`).
+
+What exists in this slice — and only this slice:
+
+- A versioned policy KB and deterministic agent
+  (`voice_ops/reliability_platform.py`), OpenInference-style
+  telemetry (`voice_ops/telemetry.py`), and a SQLite trace/eval
+  store (`voice_ops/trace_store.py`) with eight canned FDE queries
+  in `queries/*.sql`.
+- A continuous eval engine (`voice_ops/eval_engine.py`): four binary
+  evals — groundedness, completeness, topic adherence, goal
+  accuracy — one failure mode each, every FAIL carrying an
+  evidence-templated explanation. Deterministic scorers; **no LLM
+  judge**.
+- A frozen eval (`eval/reliability_dataset.json`, sha256-locked, the
+  runner aborts on tamper): the plan's per-group counts (A17, B12,
+  C12, D8, E2, F4) sum to 55 cases. In this slice the runner executes
+  groups A and D over 68 seeded traces — A1–A16 flip as specified
+  (cg_v1 FAILs the named eval, cg_v2 PASSes), A17's 20-interaction
+  clean set passes with zero false FAILs, `cg_v2_broken` is caught by
+  the groundedness eval, and D1–D8 match their expected results.
+  Results in `eval/reliability_results.json`. Groups B, C, E, F are
+  frozen in the dataset as spec and reported **NOT RUN** — their
+  implementations are later phases.
+
+**Not built in this slice** (later phases, not claimed anywhere):
+pre/post-LLM guardrails, the self-correction loop, the release gate
+for customer answers, the findings loop, the dashboard view and
+Pages demo for this scenario, and Docker/self-hosted packaging. The
+insurer, its policy KB, and all traffic are fictional and synthetic;
+nothing connects to any real insurer or evals platform.
+
+Run it: `.venv/bin/python eval/run_reliability_eval.py`.
+
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q            # 49 tests
+.venv/bin/python -m pytest -q            # 73 tests
 .venv/bin/python eval/run_eval.py        # frozen eval -> eval/results.json
 .venv/bin/python eval/run_construction_eval.py  # construction eval -> eval/construction_results.json
 .venv/bin/uvicorn voice_ops.api:app --port 8000   # API + dashboard data

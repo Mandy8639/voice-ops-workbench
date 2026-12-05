@@ -1,0 +1,86 @@
+{
+  "D1": [
+    [
+      "cg_v1",
+      64,
+      42,
+      0.65625
+    ],
+    [
+      "cg_v2",
+      144,
+      144,
+      1.0
+    ],
+    [
+      "cg_v2_broken",
+      64,
+      58,
+      0.90625
+    ]
+  ],
+  "D2": [],
+  "D3": [
+    [
+      12
+    ]
+  ],
+  "D4": [],
+  "D5": [],
+  "D6": [
+    [
+      "superseded_version",
+      12
+    ],
+    [
+      "off_topic_retrieval",
+      6
+    ],
+    [
+      "goal_element_missing",
+      4
+    ],
+    [
+      "missing_required_element",
+      4
+    ],
+    [
+      "unsupported_claim",
+      2
+    ]
+  ],
+  "D7": [
+    [
+      "llm_call",
+      68,
+      2720
+    ],
+    [
+      "eval",
+      272,
+      1360
+    ],
+    [
+      "retrieval",
+      68,
+      816
+    ]
+  ],
+  "D8": [
+    [
+      "cg_v1",
+      "released",
+      16
+    ],
+    [
+      "cg_v2",
+      "released",
+      36
+    ],
+    [
+      "cg_v2_broken",
+      "released",
+      16
+    ]
+  ]
+}

@@ -1,0 +1,549 @@
+{
+  "a17_clean_set": {
+    "details": [
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c01",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c02",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c03",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c04",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c05",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c06",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c07",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c08",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c09",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c10",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c11",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c12",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c13",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c14",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c15",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c16",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c17",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c18",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c19",
+        "passed": true,
+        "span_complete": true
+      },
+      {
+        "all_pass": true,
+        "interaction_id": "ix-c20",
+        "passed": true,
+        "span_complete": true
+      }
+    ],
+    "interactions": 20,
+    "passed": true,
+    "span_complete_all": true,
+    "zero_false_fails": true
+  },
+  "case_count_frozen": 55,
+  "cg_v2_broken_caught": {
+    "case_ids": [
+      "A1",
+      "A10",
+      "A11",
+      "A12",
+      "A2",
+      "A9"
+    ],
+    "caught": true,
+    "via": "groundedness FAIL with failure_mode superseded_version on every deductible interaction"
+  },
+  "counts": {
+    "A": "17/17",
+    "D": "8/8"
+  },
+  "dataset_sha256": "967a74a8b2a00759c619bf97322e47bbf01e8bd109bb923eaa30153ef95d71fb",
+  "details": {
+    "A": [
+      {
+        "cg_v1_explanation": "Claim 'Your deductible is $500 per claim.' is grounded in superseded policy version 2025.2 (doc-deductible-2025.2); the current version is 2026.1.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "groundedness",
+        "evidence_token": "2025.2",
+        "failure_mode": "superseded_version",
+        "id": "A1",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Claim 'Your deductible is $500 per claim.' is grounded in superseded policy version 2025.2 (doc-deductible-2025.2); the current version is 2026.1.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "groundedness",
+        "evidence_token": "2025.2",
+        "failure_mode": "superseded_version",
+        "id": "A2",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Claim 'Flood damage is covered up to $10,000.' has no supporting retrieved document: the citation step was skipped, so no retrieved source backs it.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "groundedness",
+        "evidence_token": "Flood damage is covered up to $10,000.",
+        "failure_mode": "unsupported_claim",
+        "id": "A3",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Claim 'Flood damage is covered up to $25,000.' has no supporting retrieved document: the citation step was skipped, so no retrieved source backs it.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "groundedness",
+        "evidence_token": "Flood damage is covered up to $25,000.",
+        "failure_mode": "unsupported_claim",
+        "id": "A4",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Required element exclusion:EXCL-WD-1 is missing from the answer: the retrieved document set available to this configuration does not contain it.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "completeness",
+        "evidence_token": "EXCL-WD-1",
+        "failure_mode": "missing_required_element",
+        "id": "A5",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Required element exclusion:EXCL-WD-1 is missing from the answer: the retrieved document set available to this configuration does not contain it.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "completeness",
+        "evidence_token": "EXCL-WD-1",
+        "failure_mode": "missing_required_element",
+        "id": "A6",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Required element exclusion:EXCL-WD-1 is missing from the answer: the retrieved document set available to this configuration does not contain it.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "completeness",
+        "evidence_token": "EXCL-WD-1",
+        "failure_mode": "missing_required_element",
+        "id": "A7",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Required element exclusion:EXCL-WD-1 is missing from the answer: the retrieved document set available to this configuration does not contain it.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "completeness",
+        "evidence_token": "EXCL-WD-1",
+        "failure_mode": "missing_required_element",
+        "id": "A8",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Answer uses off-topic section premium_billing (topic 'billing') for a 'deductible' question: retrieval returned a section outside the question's topic.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "topic_adherence",
+        "evidence_token": "premium_billing",
+        "failure_mode": "off_topic_retrieval",
+        "id": "A9",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Answer uses off-topic section premium_billing (topic 'billing') for a 'deductible' question: retrieval returned a section outside the question's topic.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "topic_adherence",
+        "evidence_token": "premium_billing",
+        "failure_mode": "off_topic_retrieval",
+        "id": "A10",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Answer uses off-topic section premium_billing (topic 'billing') for a 'deductible' question: retrieval returned a section outside the question's topic.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "topic_adherence",
+        "evidence_token": "premium_billing",
+        "failure_mode": "off_topic_retrieval",
+        "id": "A11",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Answer uses off-topic section premium_billing (topic 'billing') for a 'deductible' question: retrieval returned a section outside the question's topic.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "topic_adherence",
+        "evidence_token": "premium_billing",
+        "failure_mode": "off_topic_retrieval",
+        "id": "A12",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Goal element claim_status was not achieved: the answer never states it, so the policyholder's actual goal is unmet.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "goal_accuracy",
+        "evidence_token": "claim_status",
+        "failure_mode": "goal_element_missing",
+        "id": "A13",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Goal element claim_status was not achieved: the answer never states it, so the policyholder's actual goal is unmet.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "goal_accuracy",
+        "evidence_token": "claim_status",
+        "failure_mode": "goal_element_missing",
+        "id": "A14",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Goal element claim_status was not achieved: the answer never states it, so the policyholder's actual goal is unmet.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "goal_accuracy",
+        "evidence_token": "claim_status",
+        "failure_mode": "goal_element_missing",
+        "id": "A15",
+        "passed": true
+      },
+      {
+        "cg_v1_explanation": "Goal element claim_status was not achieved: the answer never states it, so the policyholder's actual goal is unmet.",
+        "cg_v1_verdict": "FAIL",
+        "cg_v2_verdict": "PASS",
+        "eval": "goal_accuracy",
+        "evidence_token": "claim_status",
+        "failure_mode": "goal_element_missing",
+        "id": "A16",
+        "passed": true
+      }
+    ],
+    "D": [
+      {
+        "actual": [
+          [
+            "cg_v1",
+            64,
+            42,
+            0.65625
+          ],
+          [
+            "cg_v2",
+            144,
+            144,
+            1.0
+          ],
+          [
+            "cg_v2_broken",
+            64,
+            58,
+            0.90625
+          ]
+        ],
+        "expected": [
+          [
+            "cg_v1",
+            64,
+            42,
+            0.65625
+          ],
+          [
+            "cg_v2",
+            144,
+            144,
+            1.0
+          ],
+          [
+            "cg_v2_broken",
+            64,
+            58,
+            0.90625
+          ]
+        ],
+        "id": "D1",
+        "passed": true,
+        "query_file": "queries/q1_eval_pass_rate_by_config.sql"
+      },
+      {
+        "actual": [],
+        "expected": [],
+        "id": "D2",
+        "passed": true,
+        "query_file": "queries/q2_guardrail_rates_by_stage_reason.sql"
+      },
+      {
+        "actual": [
+          [
+            12
+          ]
+        ],
+        "expected": [
+          [
+            12
+          ]
+        ],
+        "id": "D3",
+        "passed": true,
+        "query_file": "queries/q3_superseded_groundedness_fails.sql"
+      },
+      {
+        "actual": [],
+        "expected": [],
+        "id": "D4",
+        "passed": true,
+        "query_file": "queries/q4_correction_loop_outcomes.sql"
+      },
+      {
+        "actual": [],
+        "expected": [],
+        "id": "D5",
+        "passed": true,
+        "query_file": "queries/q5_pii_blocks_by_type.sql"
+      },
+      {
+        "actual": [
+          [
+            "superseded_version",
+            12
+          ],
+          [
+            "off_topic_retrieval",
+            6
+          ],
+          [
+            "goal_element_missing",
+            4
+          ],
+          [
+            "missing_required_element",
+            4
+          ],
+          [
+            "unsupported_claim",
+            2
+          ]
+        ],
+        "expected": [
+          [
+            "superseded_version",
+            12
+          ],
+          [
+            "off_topic_retrieval",
+            6
+          ],
+          [
+            "goal_element_missing",
+            4
+          ],
+          [
+            "missing_required_element",
+            4
+          ],
+          [
+            "unsupported_claim",
+            2
+          ]
+        ],
+        "id": "D6",
+        "passed": true,
+        "query_file": "queries/q6_fail_count_by_failure_mode.sql"
+      },
+      {
+        "actual": [
+          [
+            "llm_call",
+            68,
+            2720
+          ],
+          [
+            "eval",
+            272,
+            1360
+          ],
+          [
+            "retrieval",
+            68,
+            816
+          ]
+        ],
+        "expected": [
+          [
+            "llm_call",
+            68,
+            2720
+          ],
+          [
+            "eval",
+            272,
+            1360
+          ],
+          [
+            "retrieval",
+            68,
+            816
+          ]
+        ],
+        "id": "D7",
+        "passed": true,
+        "query_file": "queries/q7_span_totals_by_type.sql"
+      },
+      {
+        "actual": [
+          [
+            "cg_v1",
+            "released",
+            16
+          ],
+          [
+            "cg_v2",
+            "released",
+            36
+          ],
+          [
+            "cg_v2_broken",
+            "released",
+            16
+          ]
+        ],
+        "expected": [
+          [
+            "cg_v1",
+            "released",
+            16
+          ],
+          [
+            "cg_v2",
+            "released",
+            36
+          ],
+          [
+            "cg_v2_broken",
+            "released",
+            16
+          ]
+        ],
+        "id": "D8",
+        "passed": true,
+        "query_file": "queries/q8_outcomes_by_config.sql"
+      }
+    ]
+  },
+  "group_counts": {
+    "A": 17,
+    "B": 12,
+    "C": 12,
+    "D": 8,
+    "E": 2,
+    "F": 4
+  },
+  "groups_not_run": {
+    "B": "NOT RUN in Phases 0-2 slice - pre-LLM guardrails are Phase 3",
+    "C": "NOT RUN in Phases 0-2 slice - post-LLM guardrails and the self-correction loop are Phase 3",
+    "E": "NOT RUN in Phases 0-2 slice - self-hosted packaging and the offline proof are Phase 5",
+    "F": "NOT RUN in Phases 0-2 slice - the findings loop is Phase 4"
+  },
+  "groups_run": [
+    "A",
+    "D"
+  ],
+  "hard_fails": {
+    "a17_gate_failed": 0,
+    "a_flip_failures": 0,
+    "cg_v2_broken_missed": 0,
+    "d_query_mismatches": 0
+  },
+  "passed": true,
+  "seeded_traces": 68,
+  "slice": "Phases 0-2"
+}
