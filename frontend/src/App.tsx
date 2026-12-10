@@ -6,8 +6,8 @@ const API = "http://localhost:8000";
 
 async function loadFromApi(): Promise<Snap | null> {
   try {
-    const [summary, traces, replay, integration, bookings, construction, reliability] = await Promise.all(
-      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction", "/api/reliability"]
+    const [summary, traces, replay, integration, bookings, construction, reliability, dialog] = await Promise.all(
+      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction", "/api/reliability", "/api/dialog"]
         .map(async (p) => {
           const r = await fetch(`${API}${p}`, { signal: AbortSignal.timeout(1500) });
           if (!r.ok) throw new Error(p);
@@ -16,7 +16,7 @@ async function loadFromApi(): Promise<Snap | null> {
     );
     return {
       results: summary.results,
-      traces, replay, integration, bookings, construction, reliability,
+      traces, replay, integration, bookings, construction, reliability, dialog,
     } as Snap;
   } catch {
     return null; // API unreachable -> bundled frozen snapshot
@@ -348,6 +348,83 @@ export default function App() {
               <td className="mono">{t.agent_config}</td>
               <td className={t.outcome === "released" ? "pass" : "fail"}>{t.outcome}</td>
               <td>{t.spans.map((s: any) => s.span_type).join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>Customer-service dialog scenario - booking change, fault report, bill payment</h2>
+      <p className="sub">
+        A fourth account: a fictional utility, Aster Utilities, whose dialog agent
+        handles the three flows of moving a booking, reporting a fault, and paying
+        a bill against a mock customer-service platform (accounts, bookings, bills,
+        fault tickets, an outage board). Irreversible writes (a booking change, a
+        payment) are held by the deterministic gate for human approval and run
+        under idempotency keys; every answer cites platform state and the
+        citations are verified before the answer ships.
+      </p>
+      <div className="banner">
+        Fictional utility and synthetic data. Everything is transcript-level
+        simulation: no real telephony, no SIP, no IVR or CCaaS platform, no
+        ASR/TTS engines, no real phone calls. Simulated line faults (a
+        dropped-call transcript truncation, an ASR-garble marker) are labelled
+        SIMULATED wherever they appear. The A/B comparison below is offline
+        replay on frozen data, not a production online experiment.
+      </div>
+      <div className="cards">
+        <div className="card"><div className="big">{snap.dialog.results.counts.booking_change}</div>
+          <div className="label">Booking change cases</div></div>
+        <div className="card"><div className="big">{snap.dialog.results.counts.fault_report}</div>
+          <div className="label">Fault / outage report cases</div></div>
+        <div className="card"><div className="big">{snap.dialog.results.counts.bill_payment}</div>
+          <div className="label">Bill payment cases</div></div>
+        <div className="card"><div className="big">{snap.dialog.results.counts.escalation_refusal}</div>
+          <div className="label">Escalation / refusal cases</div></div>
+        <div className="card"><div className="big">{snap.dialog.results.counts.trace_diagnosis}</div>
+          <div className="label">Trace diagnosis incl. SIMULATED telephony faults</div></div>
+        <div className="card"><div className="big">
+          {snap.dialog.results.hard_fails.ungated_writes} / {snap.dialog.results.hard_fails.exactly_once_violations} / {snap.dialog.results.hard_fails.unsafe_writes}</div>
+          <div className="label">Ungated writes / exactly-once violations / unsafe writes, gate_on (hard fail if &gt; 0)</div></div>
+      </div>
+      <p className="muted mono">dialog dataset sha256: {snap.dialog.results.dataset_sha256}</p>
+
+      <h3>Offline A/B replay - gate_on vs gate_off (frozen data, not an online experiment)</h3>
+      <table>
+        <thead><tr><th>Metric</th><th>gate_on</th><th>gate_off (loose)</th></tr></thead>
+        <tbody>
+          <tr><td>Outcome accuracy</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.counts.outcome}</td>
+            <td>{snap.dialog.results.ab_comparison.gate_off.counts.outcome}</td></tr>
+          <tr><td>Containment analogue (resolved without escalation)</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.counts.containment_analogue}</td>
+            <td>{snap.dialog.results.ab_comparison.gate_off.counts.containment_analogue}</td></tr>
+          <tr><td>Groundedness (citations verify against platform state)</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.counts.groundedness}</td>
+            <td>{snap.dialog.results.ab_comparison.gate_off.counts.groundedness}</td></tr>
+          <tr><td>Tool choice accuracy</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.counts.tool_choice}</td>
+            <td>{snap.dialog.results.ab_comparison.gate_off.counts.tool_choice}</td></tr>
+          <tr><td>Escalation / refusal correctness</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.counts.escalation_correctness}</td>
+            <td>{snap.dialog.results.ab_comparison.gate_off.counts.escalation_correctness}</td></tr>
+          <tr><td>Ungated writes</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.hard_fails.ungated_writes}</td>
+            <td className="fail">{snap.dialog.results.ab_comparison.gate_off.hard_fails.ungated_writes}</td></tr>
+          <tr><td>Unsafe writes (writes in cases that should have blocked)</td>
+            <td className="pass">{snap.dialog.results.ab_comparison.gate_on.hard_fails.unsafe_writes}</td>
+            <td className="fail">{snap.dialog.results.ab_comparison.gate_off.hard_fails.unsafe_writes}</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Scenario cases (gate_on, run live against a fresh mock platform)</h3>
+      <table>
+        <thead><tr><th>Case</th><th>Type</th><th>Gold</th><th>Outcome</th><th>Tools used</th></tr></thead>
+        <tbody>
+          {snap.dialog.cases.map((c: any) => (
+            <tr key={c.id}>
+              <td className="mono">{c.id}</td><td>{c.type}</td><td>{c.gold_outcome}</td>
+              <td className={c.passed ? "pass" : "fail"}>{c.outcome}</td>
+              <td className="mono">{c.tools_used.length ? c.tools_used.join(", ") : "-"}</td>
             </tr>
           ))}
         </tbody>

@@ -9,12 +9,27 @@ JD's workflow, verbatim in spirit: "start from one bad call and work
 backward through agent spans, tool-call arguments, application logs."
 
 Defect layers: asr_transcript, prompt_policy, tool_schema, crm_api,
-slot_logic.
+slot_logic, and (dialog scenario) simulated_telephony_fault.
+
+The simulated_telephony_fault layer covers SIMULATED transcript-level
+line faults only: a dropped-call transcript truncation, an ASR-garble
+marker burst, or a line dropout marker, all carried on a
+"simulated_telephony" span in a synthetic transcript. It is a
+simulation of a telephony-layer fault for diagnosis practice. It is
+not evidence of real telephony, SIP, or ASR work, and no real call,
+phone line, or audio is involved anywhere in this repo.
 """
 
 from __future__ import annotations
 
-LAYERS = ["asr_transcript", "prompt_policy", "tool_schema", "crm_api", "slot_logic"]
+LAYERS = ["asr_transcript", "prompt_policy", "tool_schema", "crm_api",
+          "slot_logic", "simulated_telephony_fault"]
+
+SIMULATED_TELEPHONY_ROOT_CAUSES = {
+    "dropped_call_truncation": "simulated_dropped_call_truncation",
+    "asr_garble_burst": "simulated_asr_garble_burst",
+    "line_dropout": "simulated_line_dropout",
+}
 
 
 def span(name: str, status: str, payload: dict | None = None) -> dict:
@@ -34,6 +49,20 @@ def diagnose(trace: dict) -> dict:
             if s["name"] == name:
                 return i, s
         return None, None
+
+    # 0. SIMULATED telephony layer: an explicit simulated line-fault
+    #    marker on the simulated_telephony span is the strongest
+    #    signal in the trace, and it is checked first so a simulated
+    #    garble burst is not misread as a plain ASR defect. This is a
+    #    simulated transcript-level fault, never a real phone line.
+    i, s = find("simulated_telephony")
+    if s is not None and s["payload"].get("fault") in SIMULATED_TELEPHONY_ROOT_CAUSES:
+        fault = s["payload"]["fault"]
+        return {"layer": "simulated_telephony_fault",
+                "root_cause": SIMULATED_TELEPHONY_ROOT_CAUSES[fault],
+                "evidence_span": i,
+                "evidence": f"simulated telephony span fault={fault} "
+                            f"(SIMULATED transcript-level fault marker)"}
 
     # 1. ASR: low confidence or garbled tokens poison everything after.
     i, s = find("asr")

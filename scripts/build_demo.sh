@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 .venv/bin/python eval/run_eval.py >/dev/null
 .venv/bin/python eval/run_construction_eval.py >/dev/null
 .venv/bin/python eval/run_reliability_eval.py >/dev/null
+.venv/bin/python eval/run_dialog_eval.py >/dev/null
 .venv/bin/python scripts/export_snapshot.py
 cd frontend
 npm install --silent

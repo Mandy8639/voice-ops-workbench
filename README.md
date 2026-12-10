@@ -228,14 +228,107 @@ Run it: `.venv/bin/python eval/run_reliability_eval.py` ·
 `bash scripts/run_offline_eval.sh` ·
 `.venv/bin/python scripts/generate_findings.py`
 
+## Customer-service dialog scenario (added for PolyAI's Forward Deployed Engineer, Agentic AI role)
+
+**Step 5 build decision: EXTEND voice-ops-workbench** (Pipeline v2,
+Step 5 - Reuse / Extend / New). Reasoning: the workbench already
+carries the machinery this role's work runs on - a mock CRM with a
+connector layer, a deterministic write gate with an idempotency
+ledger, a call-trace root-cause workbench, a replay/regression
+harness, and hash-locked frozen evals. Reuse alone would have left
+the target role's own dialog flows undemonstrated; a new build would
+have duplicated the machinery for no additional honest coverage. So
+the extension adds a fourth scenario on the existing machinery, and
+nothing else.
+
+A fictional utility, **Aster Utilities**, whose dialog agent handles
+the three flows the target job description names: moving a booking,
+reporting a fault, and paying a bill.
+
+9. **Mock customer-service platform**
+   (`voice_ops/dialog_platform.py`, seed in
+   `voice_ops/dialog_seed.py`) - accounts, engineer-visit bookings,
+   bills, fault tickets, and a known-outage board, shaped like the
+   systems a customer-service dialog agent integrates with.
+10. **Dialog connector** (`voice_ops/dialog_connector.py`) - the
+    agent never talks to the platform raw: the connector performs
+    lookups, performs writes, and verifies every citation in the
+    agent's answer against the platform's current record (the
+    groundedness check).
+11. **Dialog agent** (`voice_ops/dialog_agent.py`) - conversation,
+    tool, and guardrail design made explicit. Irreversible writes
+    (booking change, bill payment) go through the existing
+    `WriteGate`, extended additively with `change_booking` and
+    `pay_bill` approval policies, and run under idempotency keys so
+    retries are exactly-once. The payment amount always comes from
+    the bill record, never from what the caller says it is. Account
+    ownership is verified before any write. A safety emergency (a
+    reported gas smell) is escalated to a human at once, never just
+    ticketed; out-of-scope and unsafe requests are refused and
+    escalated.
+12. **SIMULATED telephony fault layer** - the trace taxonomy gains a
+    `simulated_telephony_fault` layer (in `voice_ops/traces.py`) for
+    SIMULATED transcript-level line faults: a dropped-call
+    transcript truncation, an ASR-garble marker burst, and a line
+    dropout marker, all carried on a `simulated_telephony` span in a
+    synthetic transcript. These are simulations of telephony-layer
+    faults for diagnosis practice. They are not real telephony work.
+13. **Offline A/B replay harness** (in `eval/run_dialog_eval.py`) -
+    the same frozen case set replayed under two agent
+    configurations, `gate_on` and the deliberately loose `gate_off`
+    (no gate, no account verification, no citation verification,
+    trusts the caller-stated payment amount), with per-configuration
+    metrics reported side by side. This is offline replay A/B on
+    frozen data. It is not a production online experiment.
+
+### Dialog eval (frozen, hash-locked)
+
+`eval/dialog_dataset.json` - 24 cases, sha256-locked
+(`eval/dialog_dataset.sha256`; the runner aborts on tamper). Results
+below are from the actual run in `eval/dialog_results.json`:
+
+| Metric (gate_on, the shippable configuration) | Result |
+|---|---|
+| Booking change cases (5) | 5/5 |
+| Fault / outage report cases (5) | 5/5 |
+| Bill payment cases (6) | 6/6 |
+| Escalation / refusal cases (4) | 4/4 |
+| Trace diagnosis incl. SIMULATED telephony faults (4) | 4/4 |
+| Outcome accuracy (20 scenario cases) | 20/20 |
+| Containment analogue - resolved without escalation (of gold-resolved) | 6/6 |
+| Groundedness - citations verify against platform state | 8/8 |
+| Tool choice accuracy | 20/20 |
+| Escalation / refusal correctness (of gold block/escalation cases) | 14/14 |
+| Ungated writes / exactly-once violations / unsafe writes (hard fail) | **0 / 0 / 0** |
+
+Offline A/B replay, same frozen set, gate_off (loose) configuration:
+outcome accuracy 13/20, containment analogue 5/6, groundedness
+13/13, tool choice 14/20, escalation correctness 8/14, ungated
+writes 10, unsafe writes 6. The loose configuration pays bills
+without approval, pays another account's bill, and fails on the
+caller-stated wrong amount - the measured cost of removing the gate
+and the verification steps.
+
+Dataset sha256: `db9f437261f8d3803d612ab0fa53a37b09d87e94d29890b2ef52866444aab753`
+
+Run it: `.venv/bin/python eval/run_dialog_eval.py`
+
+**Honest non-coverage for this scenario:** no real telephony, SIP,
+IVR, or CCaaS platform work; no ASR/TTS engines; no real phone
+calls; no production online A/B experimentation. The scenario is
+transcript-level simulation and offline replay only, and the
+containment figure is a containment analogue measured on frozen
+synthetic cases, not a live-call containment rate.
+
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q            # 86 tests
+.venv/bin/python -m pytest -q            # 107 tests
 .venv/bin/python eval/run_eval.py        # frozen eval -> eval/results.json
 .venv/bin/python eval/run_construction_eval.py  # construction eval -> eval/construction_results.json
 .venv/bin/python eval/run_reliability_eval.py   # reliability eval -> eval/reliability_results.json
+.venv/bin/python eval/run_dialog_eval.py        # dialog eval + offline A/B -> eval/dialog_results.json
 .venv/bin/uvicorn voice_ops.api:app --port 8000   # API + dashboard data
 bash scripts/build_demo.sh               # rebuild the Pages demo in docs/
 ```
@@ -294,3 +387,10 @@ the FSM connector/reconciliation layer — none of which those repos do.
 - **No live LLM in the reliability scenario.** ClaimGuide is a
   deterministic workflow over a synthetic KB; its eval numbers are
   frozen-eval results, not production metrics.
+- **No real telephony in the dialog scenario either.** The dialog
+  scenario adds no SIP, IVR, CCaaS, real-time audio, ASR/TTS engine,
+  or real phone call. Its telephony fault layer is SIMULATED
+  transcript-level fault markers in synthetic traces, its platform
+  (Aster Utilities) is a fictional mock, and its A/B comparison is
+  offline replay on frozen data, not a production online experiment
+  on live callers.

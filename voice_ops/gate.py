@@ -50,8 +50,12 @@ class IdempotencyLedger:
 class WriteGate:
     DESTRUCTIVE = {"cancel_booking", "rebook"}
     # Actions that may not execute without a human approval marker:
-    # destructive writes, plus external sends to a client.
-    APPROVAL_REQUIRED = DESTRUCTIVE | {"send_rfi_response"}
+    # destructive writes, plus external sends to a client, plus the
+    # dialog scenario's irreversible writes (a booking change and a
+    # bill payment). Additive: no pre-existing policy uses these
+    # action names.
+    APPROVAL_REQUIRED = DESTRUCTIVE | {
+        "send_rfi_response", "change_booking", "pay_bill"}
 
     def __init__(self) -> None:
         self.decisions: list[dict] = []

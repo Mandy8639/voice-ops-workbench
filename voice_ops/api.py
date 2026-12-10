@@ -26,6 +26,9 @@ CASES = DATASET["cases"]
 CONSTRUCTION_DATASET = json.loads(
     (ROOT / "eval" / "construction_dataset.json").read_text())
 CONSTRUCTION_CASES = CONSTRUCTION_DATASET["cases"]
+DIALOG_DATASET = json.loads(
+    (ROOT / "eval" / "dialog_dataset.json").read_text())
+DIALOG_CASES = DIALOG_DATASET["cases"]
 
 
 def _cases(kind: str) -> list[dict]:
@@ -136,7 +139,38 @@ def build_snapshot() -> dict:
                     "imperfections": IMPERFECTIONS,
                     "project": MockProjectPlatform().project}
 
-    return {"results": results, "traces": traces,
+    # Dialog scenario: the frozen eval results plus every scenario
+    # case run live through the dialog agent under the gate_on
+    # configuration against a fresh mock dialog platform.
+    from .dialog_agent import CONFIGS as DIALOG_CONFIGS, DialogAgent
+    from .dialog_platform import MockDialogPlatform
+    dialog_results_path = ROOT / "eval" / "dialog_results.json"
+    dialog_results = (json.loads(dialog_results_path.read_text())
+                      if dialog_results_path.exists() else None)
+    dialog_cases = []
+    for c in DIALOG_CASES:
+        if c["type"] == "trace_diagnosis":
+            d = diagnose(c["trace"])
+            dialog_cases.append({
+                "id": c["id"], "type": c["type"], "gold": c["gold_layer"],
+                "outcome": f"{d['layer']} / {d['root_cause']}",
+                "gold_outcome": f"{c['gold_layer']} / {c['gold_root_cause']}",
+                "passed": (d["layer"] == c["gold_layer"]
+                           and d["root_cause"] == c["gold_root_cause"]),
+                "tools_used": [], "gold_tools": []})
+            continue
+        platform = MockDialogPlatform()
+        agent = DialogAgent(platform, DIALOG_CONFIGS["gate_on"])
+        r = agent.run_case(c)
+        dialog_cases.append({
+            "id": c["id"], "type": c["type"], "gold": c["gold_outcome"],
+            "outcome": r["outcome"], "gold_outcome": c["gold_outcome"],
+            "passed": r["outcome"] == c["gold_outcome"],
+            "tools_used": r["tools_used"], "gold_tools": c["gold_tools"],
+            "trace": r["trace"]})
+    dialog = {"results": dialog_results, "cases": dialog_cases}
+
+    return {"results": results, "traces": traces, "dialog": dialog,
             "reliability": _reliability_snapshot(),
             "replay": {"baseline_passed": report["baseline"]["passed"],
                        "patched_passed": report["patched"]["passed"],
@@ -201,6 +235,11 @@ def construction() -> dict:
 @app.get("/api/reliability")
 def reliability() -> dict:
     return snapshot()["reliability"]
+
+
+@app.get("/api/dialog")
+def dialog() -> dict:
+    return snapshot()["dialog"]
 
 
 @app.post("/api/webhooks/{event_type}")
