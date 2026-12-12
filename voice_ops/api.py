@@ -76,6 +76,30 @@ def _reliability_snapshot() -> dict:
             "scenario": dataset["scenario"]}
 
 
+def _otel_snapshot() -> dict:
+    """Honeycomb OTel scenario snapshot: the pipeline run over the
+    frozen dataset, so the dashboard's numbers are the eval's numbers
+    (the same parity rule the reliability section follows)."""
+    from .otel_pipeline import run_pipeline
+
+    dataset = json.loads((ROOT / "eval" / "otel_dataset.json").read_text())
+    results_path = ROOT / "eval" / "otel_results.json"
+    otel_results = (json.loads(results_path.read_text())
+                    if results_path.exists() else None)
+    pipe = run_pipeline(dataset)
+    return {"results": otel_results, "scenario": dataset["scenario"],
+            "traces_total": pipe["traces_total"],
+            "traces_kept": pipe["traces_kept"],
+            "sampling": {"kept_by_reason": pipe["sampling"]["kept_by_reason"],
+                         "sampling_integrity": pipe["sampling"]["sampling_integrity"],
+                         "error_traces_total": pipe["sampling"]["error_traces_total"],
+                         "error_traces_kept": pipe["sampling"]["error_traces_kept"]},
+            "governance_violations": pipe["governance"]["violation_count"],
+            "completeness": pipe["completeness"],
+            "slos": pipe["slos"], "cases": pipe["cases"],
+            "wide_events_sample": pipe["wide_events_sample"]}
+
+
 def build_snapshot() -> dict:
     """Everything the dashboard shows, computed from real runs."""
     results_path = ROOT / "eval" / "results.json"
@@ -170,7 +194,12 @@ def build_snapshot() -> dict:
             "trace": r["trace"]})
     dialog = {"results": dialog_results, "cases": dialog_cases}
 
+    # Honeycomb scenario: the OTel pipeline run live over the frozen
+    # 100-trace window (governance, tail sampling, SLOs, diagnosis).
+    otel = _otel_snapshot()
+
     return {"results": results, "traces": traces, "dialog": dialog,
+            "otel": otel,
             "reliability": _reliability_snapshot(),
             "replay": {"baseline_passed": report["baseline"]["passed"],
                        "patched_passed": report["patched"]["passed"],
@@ -240,6 +269,11 @@ def reliability() -> dict:
 @app.get("/api/dialog")
 def dialog() -> dict:
     return snapshot()["dialog"]
+
+
+@app.get("/api/otel")
+def otel() -> dict:
+    return snapshot()["otel"]
 
 
 @app.post("/api/webhooks/{event_type}")

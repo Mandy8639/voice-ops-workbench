@@ -6,8 +6,8 @@ const API = "http://localhost:8000";
 
 async function loadFromApi(): Promise<Snap | null> {
   try {
-    const [summary, traces, replay, integration, bookings, construction, reliability, dialog] = await Promise.all(
-      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction", "/api/reliability", "/api/dialog"]
+    const [summary, traces, replay, integration, bookings, construction, reliability, dialog, otel] = await Promise.all(
+      ["/api/summary", "/api/traces", "/api/replay", "/api/integration", "/api/bookings", "/api/construction", "/api/reliability", "/api/dialog", "/api/otel"]
         .map(async (p) => {
           const r = await fetch(`${API}${p}`, { signal: AbortSignal.timeout(1500) });
           if (!r.ok) throw new Error(p);
@@ -16,7 +16,7 @@ async function loadFromApi(): Promise<Snap | null> {
     );
     return {
       results: summary.results,
-      traces, replay, integration, bookings, construction, reliability, dialog,
+      traces, replay, integration, bookings, construction, reliability, dialog, otel,
     } as Snap;
   } catch {
     return null; // API unreachable -> bundled frozen snapshot
@@ -425,6 +425,84 @@ export default function App() {
               <td className="mono">{c.id}</td><td>{c.type}</td><td>{c.gold_outcome}</td>
               <td className={c.passed ? "pass" : "fail"}>{c.outcome}</td>
               <td className="mono">{c.tools_used.length ? c.tools_used.join(", ") : "-"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>OpenTelemetry pipeline scenario - incident replay over a real OTel trace window</h2>
+      <p className="sub">
+        A fifth account shape: a synthetic four-service fleet (checkout-api, inventory,
+        payments, notifications) instrumented with the real OpenTelemetry SDK, run
+        through a collector-style pipeline - attribute governance, tail-based
+        sampling, wide events - with SLOs computed over the full stream and a
+        trace-diagnosis engine classifying each incident's defect layer from span
+        data alone.
+      </p>
+      <div className="banner">
+        Synthetic services and traffic, generated locally through the OTel SDK with
+        seeded IDs and a seeded clock (the frozen dataset regenerates
+        byte-identically). The collector is an in-process implementation of a
+        collector-shaped config, not a deployed otelcol binary. Tail sampling here
+        is Refinery's core idea at pipeline level, not Refinery itself. No
+        Honeycomb account or API is used.
+      </div>
+      <div className="cards">
+        <div className="card"><div className="big">{snap.otel.results.diagnosis_correct}/{snap.otel.results.diagnosis_total}</div>
+          <div className="label">Incident diagnoses matching hand-written expectations</div></div>
+        <div className="card"><div className="big">{pct(snap.otel.results.telemetry_completeness)}</div>
+          <div className="label">Telemetry completeness (spans carrying their contract attributes)</div></div>
+        <div className="card"><div className="big">{pct(snap.otel.results.sampling_integrity)}</div>
+          <div className="label">Sampling integrity (error traces retained by the tail sampler)</div></div>
+        <div className="card"><div className="big">{snap.otel.traces_kept}/{snap.otel.traces_total}</div>
+          <div className="label">Traces kept of the frozen window (errors + cases + 10% baseline)</div></div>
+        <div className="card"><div className="big">{snap.otel.governance_violations}</div>
+          <div className="label">Attributes dropped by governance (a leaked credential + a high-cardinality id per trace)</div></div>
+        <div className="card"><div className="big">{snap.otel.results.gate}</div>
+          <div className="label">Frozen eval gate</div></div>
+      </div>
+
+      <h3>SLOs over the full 100-trace window (computed before sampling)</h3>
+      <table>
+        <thead><tr><th>SLO</th><th>Target</th><th>Attainment</th><th>Bad events</th><th>Error budget</th></tr></thead>
+        <tbody>
+          {snap.otel.slos.map((s: any) => (
+            <tr key={s.name}>
+              <td>{s.name}</td><td>{pct(s.target)}</td>
+              <td className={s.budget_exhausted ? "fail" : "pass"}>{pct(s.attainment)}</td>
+              <td>{s.bad} of {s.total}</td>
+              <td>{s.budget_consumed} consumed of {s.budget_total} allowed - {s.budget_exhausted ? "exhausted (this window contains 12 designed incidents)" : "within budget"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Incident-replay cases (diagnosed from span data alone)</h3>
+      <table>
+        <thead><tr><th>Case</th><th>Expected layer</th><th>Diagnosed layer</th><th>Evidence span</th><th>Why</th></tr></thead>
+        <tbody>
+          {snap.otel.cases.map((c: any) => (
+            <tr key={c.case_id}>
+              <td className="mono">{c.case_id}</td><td>{c.expected_layer}</td>
+              <td className={c.passed ? "pass" : "fail"}>{c.layer}</td>
+              <td className="mono">{c.evidence_span}</td><td>{c.reason}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Wide events (one flattened row per root span, sample)</h3>
+      <table>
+        <thead><tr><th>Trace</th><th>Case</th><th>Route</th><th>Status</th><th>Duration (ms)</th><th>Spans</th><th>Error spans</th><th>Services</th></tr></thead>
+        <tbody>
+          {snap.otel.wide_events_sample.map((e: any) => (
+            <tr key={e.trace_id}>
+              <td className="mono">{e.trace_id.slice(0, 8)}</td>
+              <td className="mono">{e.case_id ?? "-"}</td>
+              <td className="mono">{e.route}</td>
+              <td className={e.status === "ERROR" ? "fail" : "pass"}>{e.status_code}</td>
+              <td>{e.duration_ms}</td><td>{e.span_count}</td><td>{e.error_span_count}</td>
+              <td className="mono">{e.services.join(", ")}</td>
             </tr>
           ))}
         </tbody>

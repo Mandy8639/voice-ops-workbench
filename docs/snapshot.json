@@ -3347,6 +3347,660 @@
    }
   ]
  },
+ "otel": {
+  "results": {
+   "scenario": "honeycomb-otel-incident-replay",
+   "traces_total": 100,
+   "traces_kept": 28,
+   "diagnosis_accuracy": 1.0,
+   "diagnosis_correct": 16,
+   "diagnosis_total": 16,
+   "evidence_accuracy": 1.0,
+   "telemetry_completeness": 1.0,
+   "sampling_integrity": 1.0,
+   "error_traces_total": 11,
+   "error_traces_kept": 11,
+   "kept_by_reason": {
+    "error": 11,
+    "case": 5,
+    "baseline_hash": 12,
+    "dropped": 72
+   },
+   "governance_violations": 200,
+   "slos": [
+    {
+     "name": "checkout availability",
+     "type": "availability",
+     "target": 0.99,
+     "total": 100,
+     "good": 92,
+     "bad": 8,
+     "attainment": 0.92,
+     "budget_total": 1.0,
+     "budget_consumed": 8,
+     "budget_remaining": -7.0,
+     "budget_exhausted": true
+    },
+    {
+     "name": "checkout latency under 1000 ms",
+     "type": "latency",
+     "target": 0.95,
+     "threshold_ms": 1000,
+     "total": 100,
+     "good": 88,
+     "bad": 12,
+     "attainment": 0.88,
+     "budget_total": 5.0,
+     "budget_consumed": 12,
+     "budget_remaining": -7.0,
+     "budget_exhausted": true
+    }
+   ],
+   "cases": [
+    {
+     "case_id": "H-01",
+     "layer": "healthy",
+     "expected_layer": "healthy",
+     "passed": true,
+     "evidence_span": "POST /checkout",
+     "expected_evidence_span": "POST /checkout",
+     "evidence_ok": true,
+     "reason": "no error spans and no queue backlog signal"
+    },
+    {
+     "case_id": "H-02",
+     "layer": "healthy",
+     "expected_layer": "healthy",
+     "passed": true,
+     "evidence_span": "POST /checkout",
+     "expected_evidence_span": "POST /checkout",
+     "evidence_ok": true,
+     "reason": "no error spans and no queue backlog signal"
+    },
+    {
+     "case_id": "H-03",
+     "layer": "healthy",
+     "expected_layer": "healthy",
+     "passed": true,
+     "evidence_span": "POST /checkout",
+     "expected_evidence_span": "POST /checkout",
+     "evidence_ok": true,
+     "reason": "no error spans and no queue backlog signal"
+    },
+    {
+     "case_id": "H-04",
+     "layer": "healthy",
+     "expected_layer": "healthy",
+     "passed": true,
+     "evidence_span": "POST /checkout",
+     "expected_evidence_span": "POST /checkout",
+     "evidence_ok": true,
+     "reason": "no error spans and no queue backlog signal"
+    },
+    {
+     "case_id": "DB-01",
+     "layer": "database",
+     "expected_layer": "database",
+     "passed": true,
+     "evidence_span": "INSERT charges",
+     "expected_evidence_span": "INSERT charges",
+     "evidence_ok": true,
+     "reason": "database span errored"
+    },
+    {
+     "case_id": "DB-02",
+     "layer": "database",
+     "expected_layer": "database",
+     "passed": true,
+     "evidence_span": "SELECT stock",
+     "expected_evidence_span": "SELECT stock",
+     "evidence_ok": true,
+     "reason": "database span errored"
+    },
+    {
+     "case_id": "DB-03",
+     "layer": "database",
+     "expected_layer": "database",
+     "passed": true,
+     "evidence_span": "INSERT charges",
+     "expected_evidence_span": "INSERT charges",
+     "evidence_ok": true,
+     "reason": "database span errored"
+    },
+    {
+     "case_id": "DS-01",
+     "layer": "downstream_service",
+     "expected_layer": "downstream_service",
+     "passed": true,
+     "evidence_span": "POST /reserve",
+     "expected_evidence_span": "POST /reserve",
+     "evidence_ok": true,
+     "reason": "client span received 503 from a dependency"
+    },
+    {
+     "case_id": "DS-02",
+     "layer": "downstream_service",
+     "expected_layer": "downstream_service",
+     "passed": true,
+     "evidence_span": "POST /charge",
+     "expected_evidence_span": "POST /charge",
+     "evidence_ok": true,
+     "reason": "client span received 504 from a dependency"
+    },
+    {
+     "case_id": "DS-03",
+     "layer": "downstream_service",
+     "expected_layer": "downstream_service",
+     "passed": true,
+     "evidence_span": "POST /send",
+     "expected_evidence_span": "POST /send",
+     "evidence_ok": true,
+     "reason": "client span received 502 from a dependency"
+    },
+    {
+     "case_id": "CFG-01",
+     "layer": "config_deploy",
+     "expected_layer": "config_deploy",
+     "passed": true,
+     "evidence_span": "POST /reserve",
+     "expected_evidence_span": "POST /reserve",
+     "evidence_ok": true,
+     "reason": "errors in 3 services on config version cfg-2026.12.11-bad (baseline cfg-2026.12.04-stable)"
+    },
+    {
+     "case_id": "CFG-02",
+     "layer": "config_deploy",
+     "expected_layer": "config_deploy",
+     "passed": true,
+     "evidence_span": "POST /charge",
+     "expected_evidence_span": "POST /charge",
+     "evidence_ok": true,
+     "reason": "errors in 3 services on config version cfg-2026.12.11-bad (baseline cfg-2026.12.04-stable)"
+    },
+    {
+     "case_id": "Q-01",
+     "layer": "queue_backlog",
+     "expected_layer": "queue_backlog",
+     "passed": true,
+     "evidence_span": "notifications.process",
+     "expected_evidence_span": "notifications.process",
+     "evidence_ok": true,
+     "reason": "consumer waited 8500 ms in queue"
+    },
+    {
+     "case_id": "Q-02",
+     "layer": "queue_backlog",
+     "expected_layer": "queue_backlog",
+     "passed": true,
+     "evidence_span": "notifications.process",
+     "expected_evidence_span": "notifications.process",
+     "evidence_ok": true,
+     "reason": "consumer waited 6200 ms in queue"
+    },
+    {
+     "case_id": "C-01",
+     "layer": "cache",
+     "expected_layer": "cache",
+     "passed": true,
+     "evidence_span": "GET session-token",
+     "expected_evidence_span": "GET session-token",
+     "evidence_ok": true,
+     "reason": "cache span errored"
+    },
+    {
+     "case_id": "C-02",
+     "layer": "cache",
+     "expected_layer": "cache",
+     "passed": true,
+     "evidence_span": "GET session-token",
+     "expected_evidence_span": "GET session-token",
+     "evidence_ok": true,
+     "reason": "cache span errored"
+    }
+   ],
+   "hard_fails": [],
+   "gate": "PASS"
+  },
+  "scenario": {
+   "name": "honeycomb-otel-incident-replay",
+   "description": "A 100-trace window from a synthetic four-service fleet instrumented with the OpenTelemetry SDK: 16 hand-designed incident-replay cases (4 healthy controls, 12 incidents across five defect layers) plus 84 healthy background traces. Expectations are hand-written in the generator, independently of the diagnosis rules.",
+   "services": [
+    "checkout-api",
+    "inventory",
+    "payments",
+    "notifications"
+   ],
+   "baseline_config_version": "cfg-2026.12.04-stable"
+  },
+  "traces_total": 100,
+  "traces_kept": 28,
+  "sampling": {
+   "kept_by_reason": {
+    "error": 11,
+    "case": 5,
+    "baseline_hash": 12,
+    "dropped": 72
+   },
+   "sampling_integrity": 1.0,
+   "error_traces_total": 11,
+   "error_traces_kept": 11
+  },
+  "governance_violations": 200,
+  "completeness": {
+   "spans_total": 1101,
+   "spans_complete": 1101,
+   "rate": 1.0,
+   "gaps": []
+  },
+  "slos": [
+   {
+    "name": "checkout availability",
+    "type": "availability",
+    "target": 0.99,
+    "total": 100,
+    "good": 92,
+    "bad": 8,
+    "attainment": 0.92,
+    "budget_total": 1.0,
+    "budget_consumed": 8,
+    "budget_remaining": -7.0,
+    "budget_exhausted": true
+   },
+   {
+    "name": "checkout latency under 1000 ms",
+    "type": "latency",
+    "target": 0.95,
+    "threshold_ms": 1000,
+    "total": 100,
+    "good": 88,
+    "bad": 12,
+    "attainment": 0.88,
+    "budget_total": 5.0,
+    "budget_consumed": 12,
+    "budget_remaining": -7.0,
+    "budget_exhausted": true
+   }
+  ],
+  "cases": [
+   {
+    "case_id": "H-01",
+    "layer": "healthy",
+    "expected_layer": "healthy",
+    "passed": true,
+    "evidence_span": "POST /checkout",
+    "expected_evidence_span": "POST /checkout",
+    "evidence_ok": true,
+    "reason": "no error spans and no queue backlog signal"
+   },
+   {
+    "case_id": "H-02",
+    "layer": "healthy",
+    "expected_layer": "healthy",
+    "passed": true,
+    "evidence_span": "POST /checkout",
+    "expected_evidence_span": "POST /checkout",
+    "evidence_ok": true,
+    "reason": "no error spans and no queue backlog signal"
+   },
+   {
+    "case_id": "H-03",
+    "layer": "healthy",
+    "expected_layer": "healthy",
+    "passed": true,
+    "evidence_span": "POST /checkout",
+    "expected_evidence_span": "POST /checkout",
+    "evidence_ok": true,
+    "reason": "no error spans and no queue backlog signal"
+   },
+   {
+    "case_id": "H-04",
+    "layer": "healthy",
+    "expected_layer": "healthy",
+    "passed": true,
+    "evidence_span": "POST /checkout",
+    "expected_evidence_span": "POST /checkout",
+    "evidence_ok": true,
+    "reason": "no error spans and no queue backlog signal"
+   },
+   {
+    "case_id": "DB-01",
+    "layer": "database",
+    "expected_layer": "database",
+    "passed": true,
+    "evidence_span": "INSERT charges",
+    "expected_evidence_span": "INSERT charges",
+    "evidence_ok": true,
+    "reason": "database span errored"
+   },
+   {
+    "case_id": "DB-02",
+    "layer": "database",
+    "expected_layer": "database",
+    "passed": true,
+    "evidence_span": "SELECT stock",
+    "expected_evidence_span": "SELECT stock",
+    "evidence_ok": true,
+    "reason": "database span errored"
+   },
+   {
+    "case_id": "DB-03",
+    "layer": "database",
+    "expected_layer": "database",
+    "passed": true,
+    "evidence_span": "INSERT charges",
+    "expected_evidence_span": "INSERT charges",
+    "evidence_ok": true,
+    "reason": "database span errored"
+   },
+   {
+    "case_id": "DS-01",
+    "layer": "downstream_service",
+    "expected_layer": "downstream_service",
+    "passed": true,
+    "evidence_span": "POST /reserve",
+    "expected_evidence_span": "POST /reserve",
+    "evidence_ok": true,
+    "reason": "client span received 503 from a dependency"
+   },
+   {
+    "case_id": "DS-02",
+    "layer": "downstream_service",
+    "expected_layer": "downstream_service",
+    "passed": true,
+    "evidence_span": "POST /charge",
+    "expected_evidence_span": "POST /charge",
+    "evidence_ok": true,
+    "reason": "client span received 504 from a dependency"
+   },
+   {
+    "case_id": "DS-03",
+    "layer": "downstream_service",
+    "expected_layer": "downstream_service",
+    "passed": true,
+    "evidence_span": "POST /send",
+    "expected_evidence_span": "POST /send",
+    "evidence_ok": true,
+    "reason": "client span received 502 from a dependency"
+   },
+   {
+    "case_id": "CFG-01",
+    "layer": "config_deploy",
+    "expected_layer": "config_deploy",
+    "passed": true,
+    "evidence_span": "POST /reserve",
+    "expected_evidence_span": "POST /reserve",
+    "evidence_ok": true,
+    "reason": "errors in 3 services on config version cfg-2026.12.11-bad (baseline cfg-2026.12.04-stable)"
+   },
+   {
+    "case_id": "CFG-02",
+    "layer": "config_deploy",
+    "expected_layer": "config_deploy",
+    "passed": true,
+    "evidence_span": "POST /charge",
+    "expected_evidence_span": "POST /charge",
+    "evidence_ok": true,
+    "reason": "errors in 3 services on config version cfg-2026.12.11-bad (baseline cfg-2026.12.04-stable)"
+   },
+   {
+    "case_id": "Q-01",
+    "layer": "queue_backlog",
+    "expected_layer": "queue_backlog",
+    "passed": true,
+    "evidence_span": "notifications.process",
+    "expected_evidence_span": "notifications.process",
+    "evidence_ok": true,
+    "reason": "consumer waited 8500 ms in queue"
+   },
+   {
+    "case_id": "Q-02",
+    "layer": "queue_backlog",
+    "expected_layer": "queue_backlog",
+    "passed": true,
+    "evidence_span": "notifications.process",
+    "expected_evidence_span": "notifications.process",
+    "evidence_ok": true,
+    "reason": "consumer waited 6200 ms in queue"
+   },
+   {
+    "case_id": "C-01",
+    "layer": "cache",
+    "expected_layer": "cache",
+    "passed": true,
+    "evidence_span": "GET session-token",
+    "expected_evidence_span": "GET session-token",
+    "evidence_ok": true,
+    "reason": "cache span errored"
+   },
+   {
+    "case_id": "C-02",
+    "layer": "cache",
+    "expected_layer": "cache",
+    "passed": true,
+    "evidence_span": "GET session-token",
+    "expected_evidence_span": "GET session-token",
+    "evidence_ok": true,
+    "reason": "cache span errored"
+   }
+  ],
+  "wide_events_sample": [
+   {
+    "trace_id": "10000000000000000000000000000001",
+    "case_id": "H-01",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 200,
+    "duration_ms": 620.0,
+    "status": "UNSET",
+    "span_count": 11,
+    "error_span_count": 0,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000002",
+    "case_id": "H-02",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 200,
+    "duration_ms": 540.0,
+    "status": "UNSET",
+    "span_count": 11,
+    "error_span_count": 0,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000003",
+    "case_id": "H-03",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 200,
+    "duration_ms": 940.0,
+    "status": "UNSET",
+    "span_count": 11,
+    "error_span_count": 0,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000004",
+    "case_id": "H-04",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 200,
+    "duration_ms": 480.0,
+    "status": "UNSET",
+    "span_count": 11,
+    "error_span_count": 0,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000005",
+    "case_id": "DB-01",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 500,
+    "duration_ms": 2900.0,
+    "status": "ERROR",
+    "span_count": 11,
+    "error_span_count": 4,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000006",
+    "case_id": "DB-02",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 500,
+    "duration_ms": 1500.0,
+    "status": "ERROR",
+    "span_count": 11,
+    "error_span_count": 4,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000007",
+    "case_id": "DB-03",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 500,
+    "duration_ms": 2100.0,
+    "status": "ERROR",
+    "span_count": 11,
+    "error_span_count": 4,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000008",
+    "case_id": "DS-01",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 503,
+    "duration_ms": 800.0,
+    "status": "ERROR",
+    "span_count": 10,
+    "error_span_count": 3,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "10000000000000000000000000000009",
+    "case_id": "DS-02",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 504,
+    "duration_ms": 2000.0,
+    "status": "ERROR",
+    "span_count": 8,
+    "error_span_count": 2,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "1000000000000000000000000000000a",
+    "case_id": "DS-03",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 200,
+    "duration_ms": 620.0,
+    "status": "UNSET",
+    "span_count": 11,
+    "error_span_count": 1,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.04-stable"
+   },
+   {
+    "trace_id": "1000000000000000000000000000000b",
+    "case_id": "CFG-01",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 500,
+    "duration_ms": 900.0,
+    "status": "ERROR",
+    "span_count": 11,
+    "error_span_count": 5,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.11-bad"
+   },
+   {
+    "trace_id": "1000000000000000000000000000000c",
+    "case_id": "CFG-02",
+    "service": "checkout-api",
+    "route": "/checkout",
+    "status_code": 500,
+    "duration_ms": 1100.0,
+    "status": "ERROR",
+    "span_count": 11,
+    "error_span_count": 5,
+    "services": [
+     "checkout-api",
+     "inventory",
+     "notifications",
+     "payments"
+    ],
+    "config_version": "cfg-2026.12.11-bad"
+   }
+  ]
+ },
  "reliability": {
   "results": {
    "a17_clean_set": {
