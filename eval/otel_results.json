@@ -1,0 +1,213 @@
+{
+ "scenario": "honeycomb-otel-incident-replay",
+ "traces_total": 100,
+ "traces_kept": 28,
+ "diagnosis_accuracy": 1.0,
+ "diagnosis_correct": 16,
+ "diagnosis_total": 16,
+ "evidence_accuracy": 1.0,
+ "telemetry_completeness": 1.0,
+ "sampling_integrity": 1.0,
+ "error_traces_total": 11,
+ "error_traces_kept": 11,
+ "kept_by_reason": {
+  "error": 11,
+  "case": 5,
+  "baseline_hash": 12,
+  "dropped": 72
+ },
+ "governance_violations": 200,
+ "slos": [
+  {
+   "name": "checkout availability",
+   "type": "availability",
+   "target": 0.99,
+   "total": 100,
+   "good": 92,
+   "bad": 8,
+   "attainment": 0.92,
+   "budget_total": 1.0,
+   "budget_consumed": 8,
+   "budget_remaining": -7.0,
+   "budget_exhausted": true
+  },
+  {
+   "name": "checkout latency under 1000 ms",
+   "type": "latency",
+   "target": 0.95,
+   "threshold_ms": 1000,
+   "total": 100,
+   "good": 88,
+   "bad": 12,
+   "attainment": 0.88,
+   "budget_total": 5.0,
+   "budget_consumed": 12,
+   "budget_remaining": -7.0,
+   "budget_exhausted": true
+  }
+ ],
+ "cases": [
+  {
+   "case_id": "H-01",
+   "layer": "healthy",
+   "expected_layer": "healthy",
+   "passed": true,
+   "evidence_span": "POST /checkout",
+   "expected_evidence_span": "POST /checkout",
+   "evidence_ok": true,
+   "reason": "no error spans and no queue backlog signal"
+  },
+  {
+   "case_id": "H-02",
+   "layer": "healthy",
+   "expected_layer": "healthy",
+   "passed": true,
+   "evidence_span": "POST /checkout",
+   "expected_evidence_span": "POST /checkout",
+   "evidence_ok": true,
+   "reason": "no error spans and no queue backlog signal"
+  },
+  {
+   "case_id": "H-03",
+   "layer": "healthy",
+   "expected_layer": "healthy",
+   "passed": true,
+   "evidence_span": "POST /checkout",
+   "expected_evidence_span": "POST /checkout",
+   "evidence_ok": true,
+   "reason": "no error spans and no queue backlog signal"
+  },
+  {
+   "case_id": "H-04",
+   "layer": "healthy",
+   "expected_layer": "healthy",
+   "passed": true,
+   "evidence_span": "POST /checkout",
+   "expected_evidence_span": "POST /checkout",
+   "evidence_ok": true,
+   "reason": "no error spans and no queue backlog signal"
+  },
+  {
+   "case_id": "DB-01",
+   "layer": "database",
+   "expected_layer": "database",
+   "passed": true,
+   "evidence_span": "INSERT charges",
+   "expected_evidence_span": "INSERT charges",
+   "evidence_ok": true,
+   "reason": "database span errored"
+  },
+  {
+   "case_id": "DB-02",
+   "layer": "database",
+   "expected_layer": "database",
+   "passed": true,
+   "evidence_span": "SELECT stock",
+   "expected_evidence_span": "SELECT stock",
+   "evidence_ok": true,
+   "reason": "database span errored"
+  },
+  {
+   "case_id": "DB-03",
+   "layer": "database",
+   "expected_layer": "database",
+   "passed": true,
+   "evidence_span": "INSERT charges",
+   "expected_evidence_span": "INSERT charges",
+   "evidence_ok": true,
+   "reason": "database span errored"
+  },
+  {
+   "case_id": "DS-01",
+   "layer": "downstream_service",
+   "expected_layer": "downstream_service",
+   "passed": true,
+   "evidence_span": "POST /reserve",
+   "expected_evidence_span": "POST /reserve",
+   "evidence_ok": true,
+   "reason": "client span received 503 from a dependency"
+  },
+  {
+   "case_id": "DS-02",
+   "layer": "downstream_service",
+   "expected_layer": "downstream_service",
+   "passed": true,
+   "evidence_span": "POST /charge",
+   "expected_evidence_span": "POST /charge",
+   "evidence_ok": true,
+   "reason": "client span received 504 from a dependency"
+  },
+  {
+   "case_id": "DS-03",
+   "layer": "downstream_service",
+   "expected_layer": "downstream_service",
+   "passed": true,
+   "evidence_span": "POST /send",
+   "expected_evidence_span": "POST /send",
+   "evidence_ok": true,
+   "reason": "client span received 502 from a dependency"
+  },
+  {
+   "case_id": "CFG-01",
+   "layer": "config_deploy",
+   "expected_layer": "config_deploy",
+   "passed": true,
+   "evidence_span": "POST /reserve",
+   "expected_evidence_span": "POST /reserve",
+   "evidence_ok": true,
+   "reason": "errors in 3 services on config version cfg-2026.12.11-bad (baseline cfg-2026.12.04-stable)"
+  },
+  {
+   "case_id": "CFG-02",
+   "layer": "config_deploy",
+   "expected_layer": "config_deploy",
+   "passed": true,
+   "evidence_span": "POST /charge",
+   "expected_evidence_span": "POST /charge",
+   "evidence_ok": true,
+   "reason": "errors in 3 services on config version cfg-2026.12.11-bad (baseline cfg-2026.12.04-stable)"
+  },
+  {
+   "case_id": "Q-01",
+   "layer": "queue_backlog",
+   "expected_layer": "queue_backlog",
+   "passed": true,
+   "evidence_span": "notifications.process",
+   "expected_evidence_span": "notifications.process",
+   "evidence_ok": true,
+   "reason": "consumer waited 8500 ms in queue"
+  },
+  {
+   "case_id": "Q-02",
+   "layer": "queue_backlog",
+   "expected_layer": "queue_backlog",
+   "passed": true,
+   "evidence_span": "notifications.process",
+   "expected_evidence_span": "notifications.process",
+   "evidence_ok": true,
+   "reason": "consumer waited 6200 ms in queue"
+  },
+  {
+   "case_id": "C-01",
+   "layer": "cache",
+   "expected_layer": "cache",
+   "passed": true,
+   "evidence_span": "GET session-token",
+   "expected_evidence_span": "GET session-token",
+   "evidence_ok": true,
+   "reason": "cache span errored"
+  },
+  {
+   "case_id": "C-02",
+   "layer": "cache",
+   "expected_layer": "cache",
+   "passed": true,
+   "evidence_span": "GET session-token",
+   "expected_evidence_span": "GET session-token",
+   "evidence_ok": true,
+   "reason": "cache span errored"
+  }
+ ],
+ "hard_fails": [],
+ "gate": "PASS"
+}

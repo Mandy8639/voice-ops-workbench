@@ -320,15 +320,64 @@ transcript-level simulation and offline replay only, and the
 containment figure is a containment analogue measured on frozen
 synthetic cases, not a live-call containment rate.
 
+## OpenTelemetry pipeline scenario (added for Honeycomb's Forward Deployed Engineer role)
+
+A fifth shape, and the first one about the telemetry itself rather
+than an agent: a synthetic four-service fleet (checkout-api,
+inventory, payments, notifications) instrumented with the **real
+OpenTelemetry SDK** (`voice_ops/otel_pipeline.py`), plus the
+pipeline an FDE builds around a customer's telemetry once it starts
+flowing:
+
+1. **Instrumentation** - spans created through a TracerProvider with
+   semantic-convention attributes (http, db, messaging), exported
+   with seeded IDs and a seeded clock, so the frozen dataset
+   regenerates byte-identically. The fleet has two known leaks: a
+   credential header and a per-user id ride every root span.
+2. **Collector-style pipeline** (in-process implementation of a
+   collector-shaped config): attribute governance (allowlist, drop
+   list for sensitive/high-cardinality keys, a rename map for the
+   legacy `db.operation` key) -> tail-based sampling (keep every
+   error trace, keep every eval case, keep a deterministic 10%
+   baseline by trace-id hash) -> wide events, one flattened row per
+   root span.
+3. **SLOs** - availability and latency SLOs with error budgets,
+   computed over ALL wide events before sampling (a sampled stream
+   would bias them). The frozen window contains 12 designed
+   incidents, so both budgets honestly show as exhausted.
+4. **Incident replay + diagnosis** - 16 hand-designed cases (4
+   healthy controls, 12 incidents across database, cache,
+   queue_backlog, config_deploy, and downstream_service) diagnosed
+   from span data alone, each citing its decisive span as evidence.
+
+**Eval results** (`.venv/bin/python eval/run_otel_eval.py`, dataset
+hash-verified before anything runs): diagnosis **16/16** with
+evidence spans **16/16**, telemetry completeness **1.0**, sampling
+integrity **1.0** (every error trace retained), 28 of 100 traces
+kept, 200 governance drops, gate **PASS**. Expectations are
+hand-written in `eval/generate_otel_dataset.py`, independently of
+the diagnosis rules.
+
+Dataset sha256: `fdda1ae8682d0d2f8ed835c88d786d4887a5bfacb07c53725787015716482190`
+
+**Honest non-coverage for this scenario:** the services are
+synthetic and the traffic is generated locally through the SDK; the
+collector is an in-process implementation of a collector-shaped
+config, not a deployed otelcol binary; the tail sampling is
+Refinery's core idea implemented at pipeline level, not Refinery
+itself; no Honeycomb account, API, or production telemetry is
+involved, and no SLO here describes a real system.
+
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q            # 107 tests
+.venv/bin/python -m pytest -q            # 120 tests
 .venv/bin/python eval/run_eval.py        # frozen eval -> eval/results.json
 .venv/bin/python eval/run_construction_eval.py  # construction eval -> eval/construction_results.json
 .venv/bin/python eval/run_reliability_eval.py   # reliability eval -> eval/reliability_results.json
 .venv/bin/python eval/run_dialog_eval.py        # dialog eval + offline A/B -> eval/dialog_results.json
+.venv/bin/python eval/run_otel_eval.py          # otel eval -> eval/otel_results.json
 .venv/bin/uvicorn voice_ops.api:app --port 8000   # API + dashboard data
 bash scripts/build_demo.sh               # rebuild the Pages demo in docs/
 ```
